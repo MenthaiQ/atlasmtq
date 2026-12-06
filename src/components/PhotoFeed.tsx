@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { Photo } from '@/lib/mock-photos'
+import { relativeTime, useNow } from '@/lib/time'
 
 export default function PhotoFeed({ photos }: { photos: Photo[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
+  const now = useNow()
 
   return (
     <>
@@ -13,7 +15,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
           <button
             key={photo.id}
             onClick={() => setActiveIndex(index)}
-            className="overflow-hidden rounded-xl bg-[#1b1b1b] text-left"
+            className="relative overflow-hidden rounded-xl bg-[#1b1b1b] text-left"
           >
             <div className="aspect-[4/3] w-full" style={{ background: photo.background }} />
             <div className="p-4">
@@ -21,7 +23,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
               <span className="mt-1 block text-sm text-gray-400">
                 {photo.region} · @{photo.author}
               </span>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-2 pr-16">
                 {photo.tags.map((tag) => (
                   <span key={tag} className="rounded-full bg-[#262626] px-2.5 py-0.5 text-xs text-gray-400">
                     {tag}
@@ -29,6 +31,9 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
                 ))}
               </div>
             </div>
+            <span className="absolute bottom-4 right-4 text-xs text-gray-500">
+              {relativeTime(photo.publishedAt, now)}
+            </span>
           </button>
         ))}
       </section>
@@ -39,6 +44,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
           index={activeIndex}
           onIndexChange={setActiveIndex}
           onClose={() => setActiveIndex(null)}
+          now={now}
         />
       )}
     </>
@@ -50,11 +56,13 @@ function PhotoViewer({
   index,
   onIndexChange,
   onClose,
+  now,
 }: {
   photos: Photo[]
   index: number
   onIndexChange: (i: number) => void
   onClose: () => void
+  now: number | null
 }) {
   const photo = photos[index]
   const [direction, setDirection] = useState<1 | -1>(1)
@@ -189,19 +197,16 @@ function PhotoViewer({
           <div className="order-2 shrink-0 md:hidden">{actionBar('px-4 pt-4')}</div>
 
           {/* Автор: на телефоне сразу после действий, на компьютере сверху панели */}
-          <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-12">
+                    <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-0">
             {authorBlock}
           </div>
 
           <div className="order-4 shrink-0 px-4 md:order-none md:px-0">
-            <h2 className="text-lg font-semibold text-white">{photo.title}</h2>
-            {photo.description && <p className="mt-2 text-gray-400">{photo.description}</p>}
-            <div className="mt-3 flex flex-wrap gap-2">
-              {photo.tags.map((tag) => (
-                <span key={tag} className="rounded-full bg-[#262626] px-2.5 py-0.5 text-xs text-gray-400">
-                  {tag}
-                </span>
-              ))}
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="min-w-0 text-lg font-semibold text-white">{photo.title}</h2>
+              <span className="shrink-0 whitespace-nowrap text-sm text-gray-500">
+                {relativeTime(photo.publishedAt, now)}
+              </span>
             </div>
           </div>
 
