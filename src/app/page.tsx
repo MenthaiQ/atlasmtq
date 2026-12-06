@@ -1,3 +1,4 @@
+import PhotoFeed from '@/components/PhotoFeed'
 import { mockPhotos } from '@/lib/mock-photos'
 
 const tabs = ['Все', 'Сегодня', 'Рядом']
@@ -25,26 +26,7 @@ export default function Home() {
         ))}
       </nav>
 
-      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {mockPhotos.map((photo) => (
-          <article key={photo.id} className="overflow-hidden rounded-xl bg-[#1b1b1b]">
-            <div className="aspect-[4/3] w-full" style={{ background: photo.background }} />
-            <div className="p-4">
-              <h2 className="font-medium text-white">{photo.title}</h2>
-              <p className="mt-1 text-sm text-gray-400">
-                {photo.region} · @{photo.author}
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {photo.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-[#262626] px-2.5 py-0.5 text-xs text-gray-400">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </article>
-        ))}
-      </section>
+      <PhotoFeed photos={mockPhotos} />
     </main>
   )
 }

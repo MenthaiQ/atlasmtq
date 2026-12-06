@@ -1,4 +1,5 @@
-export type Photo = {
+export type Photo = { 
+  description?: string
   id: string
   title: string
   region: string
