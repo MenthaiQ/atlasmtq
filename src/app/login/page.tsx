@@ -1,13 +1,24 @@
 import Script from 'next/script'
 import Link from 'next/link'
+import { Suspense } from 'react'
 
-export default async function LoginPage({
+// Читает параметр ошибки из адреса. Вынесено отдельно, чтобы обернуть в Suspense
+async function LoginError({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const { error } = await searchParams
+  if (!error) return null
+
+  return (
+    <p className="mt-4 rounded-lg bg-red-950 px-4 py-2 text-sm text-red-200">
+      Не удалось проверить вход. Попробуйте ещё раз.
+    </p>
+  )
+}
+
+export default function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>
 }) {
-  const { error } = await searchParams
-
   return (
     <main className="min-h-screen bg-[#111111] px-5 pt-[calc(env(safe-area-inset-top)+2rem)] text-gray-200">
       <div className="mx-auto max-w-md">
@@ -19,11 +30,9 @@ export default async function LoginPage({
           Вход через Telegram. Имя необязательно: на карте и в ленте показываются никнейм и регион.
         </p>
 
-        {error && (
-          <p className="mt-4 rounded-lg bg-red-950 px-4 py-2 text-sm text-red-200">
-            Не удалось проверить вход. Попробуйте ещё раз.
-          </p>
-        )}
+        <Suspense fallback={null}>
+          <LoginError searchParams={searchParams} />
+        </Suspense>
 
         <div className="mt-8">
           <Script
