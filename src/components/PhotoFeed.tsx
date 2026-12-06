@@ -131,16 +131,16 @@ function PhotoViewer({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 zoom-in"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-[#111111] md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:rounded-2xl"
+        className="pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:pt-0 md:pb-0 relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:rounded-2xl"
       >
         <button
           onClick={onClose}
           aria-label="Закрыть"
-          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg text-white hover:bg-black/80"
+          className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] md:top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg text-white hover:bg-black/80"
         >
           ×
         </button>
