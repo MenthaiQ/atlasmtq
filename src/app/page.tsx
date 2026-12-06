@@ -4,6 +4,7 @@ import FeedTabs from '@/components/FeedTabs'
 import UploadButton from '@/components/UploadButton'
 import { getSession } from '@/lib/session'
 import { prisma } from '@/lib/db'
+import TelegramLogin from '@/components/TelegramLogin'
 
 // Кнопка в шапке зависит от того, вошёл ли пользователь (куки и база).
 // Это выполняется при запросе, поэтому обёрнуто в Suspense.

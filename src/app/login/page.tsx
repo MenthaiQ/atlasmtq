@@ -1,6 +1,6 @@
-import Script from 'next/script'
 import Link from 'next/link'
 import { Suspense } from 'react'
+import TelegramLogin from '@/components/TelegramLogin'
 
 // Читает параметр ошибки из адреса. Вынесено отдельно, чтобы обернуть в Suspense
 async function LoginError({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
@@ -35,15 +35,7 @@ export default function LoginPage({
         </Suspense>
 
         <div className="mt-8">
-          <Script
-            src="https://telegram.org/js/telegram-widget.js?22"
-            strategy="afterInteractive"
-            data-telegram-login={process.env.NEXT_PUBLIC_BOT_USERNAME}
-            data-size="large"
-            data-userpic="false"
-            data-request-access="write"
-            data-auth-url="/api/auth/telegram"
-          />
+          <TelegramLogin botName={process.env.NEXT_PUBLIC_BOT_USERNAME ?? ''} />
         </div>
       </div>
     </main>
