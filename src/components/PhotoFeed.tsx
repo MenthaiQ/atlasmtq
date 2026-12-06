@@ -10,7 +10,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-3 gap-2 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo, index) => (
           <button
             key={photo.id}
@@ -18,12 +18,12 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
             className="relative overflow-hidden rounded-xl bg-[#1b1b1b] text-left"
           >
             <div className="aspect-[4/3] w-full" style={{ background: photo.background }} />
-            <div className="p-4">
-              <span className="block font-medium text-white">{photo.title}</span>
-              <span className="mt-1 block text-sm text-gray-400">
+            <div className="p-2 sm:p-4">
+              <span className="block truncate text-xs font-medium text-white sm:text-base">{photo.title}</span>
+              <span className="mt-1 hidden truncate text-sm text-gray-400 sm:block">
                 {photo.region} · @{photo.author}
               </span>
-              <div className="mt-3 flex flex-wrap gap-2 pr-16">
+              <div className="mt-2 hidden flex-wrap gap-2 pr-16 sm:flex">
                 {photo.tags.map((tag) => (
                   <span key={tag} className="rounded-full bg-[#262626] px-2.5 py-0.5 text-xs text-gray-400">
                     {tag}
@@ -31,7 +31,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
                 ))}
               </div>
             </div>
-            <span className="absolute bottom-4 right-4 text-xs text-gray-500">
+            <span className="absolute bottom-2 right-2 text-[10px] text-gray-500 sm:bottom-4 sm:right-4 sm:text-xs">
               {relativeTime(photo.publishedAt, now)}
             </span>
           </button>
