@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
 import TelegramLogin from '@/components/TelegramLogin'
+import WebAppLogin from '@/components/WebAppLogin'
 
-// Читает параметр ошибки из адреса. Вынесено отдельно, чтобы обернуть в Suspense
 async function LoginError({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams
   if (!error) return null
@@ -33,6 +33,8 @@ export default function LoginPage({
         <Suspense fallback={null}>
           <LoginError searchParams={searchParams} />
         </Suspense>
+
+        <WebAppLogin />
 
         <div className="mt-8">
           <TelegramLogin botName={process.env.NEXT_PUBLIC_BOT_USERNAME ?? ''} />
