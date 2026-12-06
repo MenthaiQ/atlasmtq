@@ -31,7 +31,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
                 ))}
               </div>
             </div>
-            <span className="absolute bottom-2 right-2 text-[10px] text-gray-500 sm:bottom-4 sm:right-4 sm:text-xs">
+            <span className="absolute bottom-2 right-2 hidden text-[10px] text-gray-500 sm:bottom-4 sm:right-4 sm:block sm:text-xs">
               {relativeTime(photo.publishedAt, now)}
             </span>
           </button>
@@ -143,12 +143,15 @@ function PhotoViewer({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] md:pt-0 md:pb-0 relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:rounded-2xl"
+        className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:rounded-2xl"
       >
+        {/* Полоса сверху только на телефоне: сдвигает кадр вниз */}
+        <div className="h-[max(env(safe-area-inset-top),2.5rem)] w-full shrink-0 bg-black md:hidden" />
+
         <button
           onClick={onClose}
           aria-label="Закрыть"
-          className="absolute right-3 top-[calc(env(safe-area-inset-top)+0.75rem)] md:top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg text-white hover:bg-black/80"
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg text-white hover:bg-black/80"
         >
           ×
         </button>
@@ -193,11 +196,9 @@ function PhotoViewer({
           На компьютере это обычная правая панель.
         */}
         <div className="contents md:flex md:w-[380px] md:shrink-0 md:flex-col md:gap-5 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#161616] md:p-6">
-          {/* Телефон: действия сразу под кадром */}
           <div className="order-2 shrink-0 md:hidden">{actionBar('px-4 pt-4')}</div>
 
-          {/* Автор: на телефоне сразу после действий, на компьютере сверху панели */}
-                    <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-0">
+          <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-0 md:pr-14">
             {authorBlock}
           </div>
 
@@ -208,9 +209,16 @@ function PhotoViewer({
                 {relativeTime(photo.publishedAt, now)}
               </span>
             </div>
+            {photo.description && <p className="mt-2 text-gray-400">{photo.description}</p>}
+            <div className="mt-3 flex flex-wrap gap-2">
+              {photo.tags.map((tag) => (
+                <span key={tag} className="rounded-full bg-[#262626] px-2.5 py-0.5 text-xs text-gray-400">
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
 
-          {/* Компьютер: действия внизу панели */}
           <div className="order-6 hidden shrink-0 md:order-none md:block">{actionBar('')}</div>
 
           <div className="order-5 shrink-0 px-4 pb-6 md:order-none md:px-0 md:pb-0">
