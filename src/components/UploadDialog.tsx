@@ -21,6 +21,8 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
   const [description, setDescription] = useState('')
   const [region, setRegion] = useState('')
   const [city, setCity] = useState('')
+  const [geo, setGeo] = useState<'exact' | 'radius' | 'feed'>('exact')
+  const [radiusKm, setRadiusKm] = useState(3)
 
   // Превью создаём и освобождаем вместе с файлом
   useEffect(() => {
@@ -135,6 +137,39 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
                 className="mt-2 rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 text-white placeholder:text-gray-600"
               />
             </div>
+
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm text-gray-300">Геометка</legend>
+              {[
+                { value: 'exact', label: 'Точная: место видно на карте' },
+                { value: 'radius', label: 'Круг: место указано примерно' },
+                { value: 'feed', label: 'Только в ленте: без карты' },
+              ].map((o) => (
+                <label key={o.value} className="flex items-center gap-2 text-sm text-gray-200">
+                  <input
+                    type="radio"
+                    name="geo"
+                    value={o.value}
+                    checked={geo === o.value}
+                    onChange={() => setGeo(o.value as 'exact' | 'radius' | 'feed')}
+                  />
+                  {o.label}
+                </label>
+              ))}
+              {geo === 'radius' && (
+                <select
+                  value={radiusKm}
+                  onChange={(e) => setRadiusKm(Number(e.target.value))}
+                  className="mt-1 rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 text-white"
+                >
+                  {[1, 2, 3, 4, 5].map((r) => (
+                    <option key={r} value={r}>
+                      Радиус {r} км
+                    </option>
+                  ))}
+                </select>
+              )}
+            </fieldset>
 
             <button
               type="submit"

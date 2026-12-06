@@ -51,7 +51,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
   )
 }
 
-function PhotoViewer({
+export function PhotoViewer({
   photos,
   index,
   onIndexChange,

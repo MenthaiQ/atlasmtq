@@ -9,6 +9,10 @@ export type Photo = {
   publishedAt: string // ISO-дата публикации, не меняется
   views: number
   saves: number
+  lat: number
+  lng: number
+  geo?: 'exact' | 'radius' | 'feed'
+  radiusKm?: number
 }
 
 export const mockPhotos: Photo[] = [
@@ -23,6 +27,8 @@ export const mockPhotos: Photo[] = [
     publishedAt: '2026-12-06T10:40:00Z',
     views: 120,
     saves: 14,
+    lat: 58.0105,
+    lng: 56.2294,
   },
   {
     id: '2',
@@ -34,6 +40,10 @@ export const mockPhotos: Photo[] = [
     publishedAt: '2026-12-05T18:00:00Z',
     views: 340,
     saves: 52,
+    lat: 59.2205,
+    lng: 39.8915,
+    geo: 'radius',
+    radiusKm: 3,
   },
   {
     id: '3',
@@ -45,6 +55,8 @@ export const mockPhotos: Photo[] = [
     publishedAt: '2026-12-04T09:00:00Z',
     views: 800,
     saves: 90,
+    lat: 57.8136,
+    lng: 28.3496,
   },
   {
     id: '4',
@@ -56,6 +68,8 @@ export const mockPhotos: Photo[] = [
     publishedAt: '2026-11-29T15:00:00Z',
     views: 60,
     saves: 3,
+    lat: 56.8389,
+    lng: 60.6057,
   },
   {
     id: '5',
@@ -67,6 +81,8 @@ export const mockPhotos: Photo[] = [
     publishedAt: '2026-12-06T11:50:00Z',
     views: 4,
     saves: 0,
+    lat: 54.7104,
+    lng: 20.4522,
   },
   {
     id: '6',
@@ -78,5 +94,8 @@ export const mockPhotos: Photo[] = [
     publishedAt: '2026-11-20T07:00:00Z',
     views: 510,
     saves: 77,
+    lat: 43.1155,
+    lng: 131.8855,
+        geo: 'feed',
   },
 ]
