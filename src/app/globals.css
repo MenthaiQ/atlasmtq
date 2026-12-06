@@ -34,3 +34,21 @@ a,
 button:disabled {
   cursor: not-allowed;
 }
+
+@keyframes slideInFromRight {
+  from { transform: translateX(60px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes slideInFromLeft {
+  from { transform: translateX(-60px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.slide-from-right {
+  animation: slideInFromRight 300ms ease-out;
+}
+
+.slide-from-left {
+  animation: slideInFromLeft 300ms ease-out;
+}

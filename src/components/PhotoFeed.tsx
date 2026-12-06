@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Photo } from '@/lib/mock-photos'
 
 export default function PhotoFeed({ photos }: { photos: Photo[] }) {
@@ -35,7 +35,6 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
 
       {activeIndex !== null && (
         <PhotoViewer
-          key={photos[activeIndex].id}
           photos={photos}
           index={activeIndex}
           onIndexChange={setActiveIndex}
@@ -58,16 +57,27 @@ function PhotoViewer({
   onClose: () => void
 }) {
   const photo = photos[index]
-  const [liked, setLiked] = useState(false)
+  const [direction, setDirection] = useState<1 | -1>(1)
+  const [likedIds, setLikedIds] = useState<Record<string, boolean>>({})
+  const liked = !!likedIds[photo.id]
+  const touchStartX = useRef<number | null>(null)
 
-  const prev = () => onIndexChange((index - 1 + photos.length) % photos.length)
-  const next = () => onIndexChange((index + 1) % photos.length)
+  const step = (s: 1 | -1) => {
+    setDirection(s)
+    onIndexChange((index + s + photos.length) % photos.length)
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
-      if (e.key === 'ArrowLeft') onIndexChange((index - 1 + photos.length) % photos.length)
-      if (e.key === 'ArrowRight') onIndexChange((index + 1) % photos.length)
+      if (e.key === 'ArrowLeft') {
+        setDirection(-1)
+        onIndexChange((index - 1 + photos.length) % photos.length)
+      }
+      if (e.key === 'ArrowRight') {
+        setDirection(1)
+        onIndexChange((index + 1) % photos.length)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -83,10 +93,10 @@ function PhotoViewer({
     }
   }
 
-  const ActionBar = ({ className }: { className: string }) => (
+  const actionBar = (className: string) => (
     <div className={`flex items-center gap-3 ${className}`}>
       <button
-        onClick={() => setLiked((v) => !v)}
+        onClick={() => setLikedIds((v) => ({ ...v, [photo.id]: !v[photo.id] }))}
         className={`rounded-lg border px-4 py-2 text-sm ${
           liked ? 'border-white bg-white text-black' : 'border-gray-700 text-gray-300'
         }`}
@@ -99,7 +109,7 @@ function PhotoViewer({
     </div>
   )
 
-  const Author = () => (
+  const authorBlock = (
     <div className="flex items-start gap-3">
       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2a2a2a] text-lg font-medium text-white">
         {photo.author.charAt(0).toUpperCase()}
@@ -119,17 +129,15 @@ function PhotoViewer({
   )
 
   return (
-    // Затемнённый фон: клик по нему закрывает окно
     <div
       onClick={onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80"
     >
-      {/* Само окно: на телефоне во весь экран, на компьютере 80% ширины и высоты */}
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex h-full w-full flex-col overflow-y-auto bg-[#111111] md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:rounded-2xl"
+        className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-[#111111] md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:rounded-2xl"
       >
-                <button
+        <button
           onClick={onClose}
           aria-label="Закрыть"
           className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg text-white hover:bg-black/80"
@@ -137,34 +145,55 @@ function PhotoViewer({
           ×
         </button>
 
-        {/* Кадр */}
-        <div className="relative md:flex md:flex-1 md:items-center md:justify-center md:bg-black">
+        {/* Кадр: на телефоне сверху, на компьютере слева */}
+        <div
+          className="relative shrink-0 overflow-hidden md:flex md:flex-1 md:items-center md:justify-center md:bg-black"
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0].clientX
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null) return
+            const dx = e.changedTouches[0].clientX - touchStartX.current
+            touchStartX.current = null
+            if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1)
+          }}
+        >
           <div
-            className="aspect-[4/3] w-full md:aspect-auto md:h-full"
+            key={photo.id}
+            className={`aspect-[4/3] w-full md:aspect-auto md:h-full ${
+              direction > 0 ? 'slide-from-right' : 'slide-from-left'
+            }`}
             style={{ background: photo.background }}
           />
           <button
-            onClick={prev}
+            onClick={() => step(-1)}
             className="absolute left-4 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 px-3 py-2 text-white md:block"
           >
             ←
           </button>
           <button
-            onClick={next}
+            onClick={() => step(1)}
             className="absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 px-3 py-2 text-white md:block"
           >
             →
           </button>
         </div>
 
-        {/* На телефоне: действия сразу под кадром */}
-        <ActionBar className="px-4 pt-4 md:hidden" />
+        {/*
+          Блок информации. На телефоне он «растворяется» (contents), и его части
+          становятся элементами общей колонки, которые расставляются через order.
+          На компьютере это обычная правая панель.
+        */}
+        <div className="contents md:flex md:w-[380px] md:shrink-0 md:flex-col md:gap-5 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#161616] md:p-6">
+          {/* Телефон: действия сразу под кадром */}
+          <div className="order-2 shrink-0 md:hidden">{actionBar('px-4 pt-4')}</div>
 
-        {/* Информация */}
-        <div className="flex flex-col gap-5 p-4 md:w-[380px] md:shrink-0 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#161616] md:p-6">
-          <Author />
+          {/* Автор: на телефоне сразу после действий, на компьютере сверху панели */}
+          <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-12">
+            {authorBlock}
+          </div>
 
-          <div>
+          <div className="order-4 shrink-0 px-4 md:order-none md:px-0">
             <h2 className="text-lg font-semibold text-white">{photo.title}</h2>
             {photo.description && <p className="mt-2 text-gray-400">{photo.description}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
@@ -176,10 +205,10 @@ function PhotoViewer({
             </div>
           </div>
 
-          {/* На компьютере: действия внизу блока информации */}
-          <ActionBar className="hidden md:flex" />
+          {/* Компьютер: действия внизу панели */}
+          <div className="order-6 hidden shrink-0 md:order-none md:block">{actionBar('')}</div>
 
-          <div>
+          <div className="order-5 shrink-0 px-4 pb-6 md:order-none md:px-0 md:pb-0">
             <p className="mb-2 text-sm text-gray-500">Комментарии</p>
             <textarea
               disabled
