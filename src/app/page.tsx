@@ -51,14 +51,6 @@ export default function Home() {
           <p className="mt-6 max-w-xl text-lg text-gray-400">
             Визуальная лента фотографий и карта мест, где земля тихо смотрит назад.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#feed" className="border border-gray-600 px-5 py-2.5 text-sm uppercase tracking-widest text-white">
-              Открыть ленту
-            </a>
-            <Link href="/rules" className="border border-gray-800 px-5 py-2.5 text-sm uppercase tracking-widest text-gray-400">
-              Правила
-            </Link>
-          </div>
         </div>
       </section>
 
