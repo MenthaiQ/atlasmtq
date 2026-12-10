@@ -1,13 +1,17 @@
 import Link from 'next/link'
+import { Suspense } from 'react'
 import EmailAuthForm from '@/components/EmailAuthForm'
 
-export default async function LoginPage({
+async function ResetFlag({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
+  const { reset } = await searchParams
+  return <EmailAuthForm resetDone={reset === '1'} />
+}
+
+export default function LoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ reset?: string }>
 }) {
-  const { reset } = await searchParams
-
   return (
     <main className="min-h-screen bg-[#111111] px-5 pt-[calc(env(safe-area-inset-top)+2rem)] pb-16 text-gray-200">
       <div className="mx-auto max-w-md">
@@ -19,7 +23,9 @@ export default async function LoginPage({
           Имя необязательно: на карте и в ленте показываются никнейм и регион.
         </p>
         <div className="mt-8">
-          <EmailAuthForm resetDone={reset === '1'} />
+          <Suspense fallback={null}>
+            <ResetFlag searchParams={searchParams} />
+          </Suspense>
         </div>
       </div>
     </main>
