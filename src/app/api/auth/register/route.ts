@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { getSession } from '@/lib/session'
 import { hashPassword, checkPasswordStrength } from '@/lib/password'
+import { randomBytes } from 'crypto'
+import { sendMail } from '@/lib/mail'
 
 type Body = {
   login?: string
@@ -45,6 +47,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `${field} уже занят` }, { status: 409 })
   }
 
+  const verifyToken = randomBytes(32).toString('hex')
   const user = await prisma.user.create({
     data: {
       login,
@@ -52,12 +55,26 @@ export async function POST(req: NextRequest) {
       email,
       passwordHash: await hashPassword(password),
       consentAt: new Date(),
+      verifyToken,
+      verifyExpires: new Date(Date.now() + 1000 * 60 * 60 * 24),
     },
   })
+
+  const link = `${process.env.APP_URL}/api/auth/verify?token=${verifyToken}`
+  await sendMail(
+    email,
+    'Подтвердите почту',
+    `<p>Здравствуйте, ${nickname}!</p><p>Подтвердите почту, перейдя по ссылке:</p><p><a href="${link}">${link}</a></p><p>Ссылка действует 24 часа.</p>`
+  )
+  await sendMail(
+    process.env.ADMIN_EMAIL ?? email,
+    'Новая регистрация в атласе',
+    `<p>Новый пользователь: ${nickname} (${login}), ${email}</p>`
+  )
 
   const session = await getSession()
   session.userId = user.id
   await session.save()
 
-  return NextResponse.json({ ok: true })
+  return NextResponse.json({ ok: true, needsVerification: true })
 }

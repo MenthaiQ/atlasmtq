@@ -22,4 +22,7 @@ model User {
   galleryOpen  Boolean   @default(true)
   consentAt    DateTime?
   createdAt    DateTime  @default(now())
+  emailVerified   Boolean   @default(false)
+  verifyToken     String?   @unique
+  verifyExpires   DateTime?
 }
