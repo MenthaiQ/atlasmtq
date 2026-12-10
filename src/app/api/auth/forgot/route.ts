@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { prisma } from '@/lib/db'
 import { sendMail } from '@/lib/mail'
+import { maskEmail, fakeMaskedEmail } from '@/lib/mask'
 
 export async function POST(req: NextRequest) {
   const { identifier } = (await req.json()) as { identifier?: string }
@@ -29,6 +30,7 @@ export async function POST(req: NextRequest) {
     )
   }
 
-  // Ответ одинаковый, есть аккаунт или нет, чтобы нельзя было проверить регистрацию
-  return NextResponse.json({ ok: true })
+  // Для существующего и несуществующего аккаунта ответ одинаковый по форме
+  const maskedEmail = user?.email ? maskEmail(user.email) : fakeMaskedEmail(id || 'empty')
+  return NextResponse.json({ ok: true, maskedEmail })
 }

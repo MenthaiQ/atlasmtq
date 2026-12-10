@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Suspense } from 'react'
-import FeedTabs from '@/components/FeedTabs'
+import SiteHeader from '@/components/SiteHeader'
+import HomeSections from '@/components/HomeSections'
 import UploadButton from '@/components/UploadButton'
 import VerifiedToast from '@/components/VerifiedToast'
 import { getSession } from '@/lib/session'
@@ -14,71 +15,58 @@ async function UserArea() {
 
   if (!user) {
     return (
-      <Link
-        href="/login"
-        className="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-200 hover:border-gray-500"
-      >
+      <Link href="/login" className="border border-gray-600 px-3 py-1.5 text-white hover:border-gray-400">
         Войти
       </Link>
     )
   }
 
   return (
-    <div className="flex items-center gap-2">
-      <Link
-        href="/profile"
-        className="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-200 hover:border-gray-500"
-      >
-        @{user.nickname}
-      </Link>
-      <a
-        href="/api/auth/logout"
-        aria-label="Выйти"
-        title="Выйти"
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-700 text-gray-400 hover:border-gray-500 hover:text-gray-200"
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-          <polyline points="16 17 21 12 16 7" />
-          <line x1="21" y1="12" x2="9" y2="12" />
-        </svg>
+    <div className="flex items-center gap-3">
+      <Link href="/profile" className="text-white hover:text-gray-300">@{user.nickname}</Link>
+      <a href="/api/auth/logout" aria-label="Выйти" className="text-gray-500 hover:text-gray-200">
+        Выйти
       </a>
-    </div>
-  )
-}
-
-async function VerifyBanner() {
-  const session = await getSession()
-  const user = session.userId
-    ? await prisma.user.findUnique({ where: { id: session.userId } })
-    : null
-  if (!user || user.emailVerified) return null
-
-  return (
-    <div className="mx-auto mt-4 max-w-6xl rounded-lg bg-[#2a2410] px-4 py-3 text-sm text-yellow-200">
-      Подтвердите почту. Ссылка отправлена на {user.email}. Проверьте папку «Спам».
     </div>
   )
 }
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#111111] px-4 pb-[calc(env(safe-area-inset-bottom)+6rem)] pt-[calc(env(safe-area-inset-top)+1rem)] text-gray-200">
-      <header className="mx-auto flex max-w-6xl items-center justify-between">
-        <h1 className="text-xl font-bold text-white">Атлас русской хтони</h1>
-        <Suspense fallback={null}>
-          <UserArea />
-        </Suspense>
-      </header>
-
+    <main className="min-h-screen bg-[#0d0e11] text-gray-200">
       <Suspense fallback={null}>
-        <VerifyBanner />
+        <SiteHeader
+          userArea={
+            <Suspense fallback={null}>
+              <UserArea />
+            </Suspense>
+          }
+        />
       </Suspense>
 
-      <FeedTabs />
+      <section className="border-b border-gray-800 px-4 py-20">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Архив постсоветской меланхолии</p>
+          <h1 className="mt-4 text-4xl font-bold text-white sm:text-6xl">Атлас русской тоски</h1>
+          <p className="mt-6 max-w-xl text-lg text-gray-400">
+            Визуальная лента фотографий и карта мест, где земля тихо смотрит назад.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href="#feed" className="border border-gray-600 px-5 py-2.5 text-sm uppercase tracking-widest text-white">
+              Открыть ленту
+            </a>
+            <Link href="/rules" className="border border-gray-800 px-5 py-2.5 text-sm uppercase tracking-widest text-gray-400">
+              Правила
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="px-4 pb-32">
+        <HomeSections />
+      </div>
 
       <UploadButton />
-
       <Suspense fallback={null}>
         <VerifiedToast />
       </Suspense>

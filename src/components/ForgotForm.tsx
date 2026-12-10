@@ -4,27 +4,32 @@ import { useState } from 'react'
 
 export default function ForgotForm() {
   const [identifier, setIdentifier] = useState('')
-  const [sent, setSent] = useState(false)
+  const [maskedEmail, setMaskedEmail] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    await fetch('/api/auth/forgot', {
+    const res = await fetch('/api/auth/forgot', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ identifier }),
     })
+    const data = (await res.json().catch(() => ({}))) as { maskedEmail?: string }
     setLoading(false)
-    setSent(true)
+    setMaskedEmail(data.maskedEmail ?? 'привязанную почту')
   }
 
-  if (sent) {
+  if (maskedEmail) {
     return (
-      <p className="rounded-lg bg-[#1b2a1b] px-4 py-3 text-sm text-green-200">
-        Ссылка на создание нового пароля отправлена на почту, привязанную к аккаунту.
-        Если письма нет, проверьте «Спам» и правильность логина или почты.
-      </p>
+      <div className="rounded-lg bg-[#1b2a1b] px-4 py-3 text-sm text-green-200">
+        <p>
+          Ссылка на создание нового пароля отправлена на <b>{maskedEmail}</b>.
+        </p>
+        <p className="mt-2 text-green-300/80">
+          Если письма нет, проверьте папку «Спам» и правильность логина или почты.
+        </p>
+      </div>
     )
   }
 
