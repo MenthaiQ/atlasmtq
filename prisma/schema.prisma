@@ -25,4 +25,7 @@ model User {
   verifyToken    String?   @unique
   verifyExpires  DateTime?
   createdAt      DateTime  @default(now())
+  resetToken     String?   @unique
+  resetExpires   DateTime?
+  prevPasswordHash String?
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 
 const inputClass =
   'w-full rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 pr-16 text-white placeholder:text-gray-600'
@@ -43,7 +44,7 @@ function PasswordInput({
   )
 }
 
-export default function EmailAuthForm() {
+export default function EmailAuthForm({ resetDone = false }: { resetDone?: boolean }) {
   const router = useRouter()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [form, setForm] = useState({
@@ -56,6 +57,7 @@ export default function EmailAuthForm() {
   })
   const [consent, setConsent] = useState(false)
   const [error, setError] = useState('')
+  const [info, setInfo] = useState('')
   const [loading, setLoading] = useState(false)
 
   const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -64,6 +66,7 @@ export default function EmailAuthForm() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    setInfo('')
     setLoading(true)
     const payload =
       mode === 'login'
@@ -75,13 +78,17 @@ export default function EmailAuthForm() {
       body: JSON.stringify(payload),
     })
     setLoading(false)
-    if (res.ok) {
-      router.replace('/')
-      router.refresh()
-    } else {
-      const data = (await res.json().catch(() => ({}))) as { error?: string }
+    const data = (await res.json().catch(() => ({}))) as { error?: string }
+    if (!res.ok) {
       setError(data.error ?? 'Не удалось войти')
+      return
     }
+    if (mode === 'register') {
+      setInfo(`Аккаунт создан. Письмо с подтверждением отправлено на ${form.email}. Проверьте папку «Спам».`)
+      return
+    }
+    router.replace('/')
+    router.refresh()
   }
 
   return (
@@ -101,6 +108,12 @@ export default function EmailAuthForm() {
         ))}
       </div>
 
+      {resetDone && mode === 'login' && (
+        <p className="mb-4 rounded-lg bg-[#1b2a1b] px-4 py-3 text-sm text-green-200">
+          Пароль изменён. Войдите с новым паролем.
+        </p>
+      )}
+
       <form onSubmit={submit} className="flex flex-col gap-3">
         {mode === 'login' ? (
           <>
@@ -116,6 +129,9 @@ export default function EmailAuthForm() {
               value={form.password}
               onChange={set('password')}
             />
+            <Link href="/forgot" className="text-right text-sm text-gray-400 underline hover:text-gray-200">
+              Забыли пароль?
+            </Link>
           </>
         ) : (
           <>
@@ -144,6 +160,21 @@ export default function EmailAuthForm() {
         )}
 
         {error && <p className="text-sm text-red-300">{error}</p>}
+        {info && (
+          <div className="rounded-lg bg-[#1b2a1b] px-4 py-3 text-sm text-green-200">
+            {info}
+            <button
+              type="button"
+              onClick={() => {
+                router.replace('/')
+                router.refresh()
+              }}
+              className="mt-2 block underline"
+            >
+              Перейти на главную
+            </button>
+          </div>
+        )}
         <button
           type="submit"
           disabled={loading || (mode === 'register' && !consent)}

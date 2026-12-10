@@ -1,7 +1,13 @@
 import Link from 'next/link'
 import EmailAuthForm from '@/components/EmailAuthForm'
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ reset?: string }>
+}) {
+  const { reset } = await searchParams
+
   return (
     <main className="min-h-screen bg-[#111111] px-5 pt-[calc(env(safe-area-inset-top)+2rem)] pb-16 text-gray-200">
       <div className="mx-auto max-w-md">
@@ -13,7 +19,7 @@ export default function LoginPage() {
           Имя необязательно: на карте и в ленте показываются никнейм и регион.
         </p>
         <div className="mt-8">
-          <EmailAuthForm />
+          <EmailAuthForm resetDone={reset === '1'} />
         </div>
       </div>
     </main>
