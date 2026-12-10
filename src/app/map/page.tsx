@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import MapView from '@/components/MapView'
+import MapClient from '@/components/MapClient'
 
 export default function MapPage() {
   return (
@@ -10,7 +10,7 @@ export default function MapPage() {
         </Link>
         <h1 className="mt-6 text-3xl font-bold text-white">Карта</h1>
         <p className="mt-2 text-gray-400">Места, где были сделаны снимки. Приблизьте карту, чтобы увидеть точки.</p>
-        <MapView />
+        <MapClient />
       </div>
     </main>
   )
