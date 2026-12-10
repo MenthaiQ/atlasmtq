@@ -19,3 +19,15 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const expected = Buffer.from(hex, 'hex')
   return expected.length === key.length && timingSafeEqual(key, expected)
 }
+
+// Минимум 8 символов, есть буквы и цифры, не из популярного списка
+const COMMON = ['password', 'qwerty', '12345678', '11111111', 'password1', 'qwerty123', 'iloveyou']
+
+export function checkPasswordStrength(password: string): string | null {
+  if (password.length < 8) return 'Пароль не короче 8 символов'
+  if (!/[a-zA-Zа-яА-ЯёЁ]/.test(password) || !/\d/.test(password)) {
+    return 'Пароль должен содержать буквы и цифры'
+  }
+  if (COMMON.includes(password.toLowerCase())) return 'Этот пароль слишком простой'
+  return null
+}

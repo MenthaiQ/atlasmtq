@@ -8,16 +8,18 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  telegramId   BigInt?  @unique
-  email        String?  @unique
+  id           String    @id @default(cuid())
+  telegramId   BigInt?   @unique
+  login        String?   @unique
+  email        String?   @unique
   passwordHash String?
-  nickname     String   @unique
+  nickname     String    @unique
   displayName  String?
   region       String?
   city         String?
   about        String?
   avatarUrl    String?
-  galleryOpen  Boolean  @default(true)
-  createdAt    DateTime @default(now())
+  galleryOpen  Boolean   @default(true)
+  consentAt    DateTime?
+  createdAt    DateTime  @default(now())
 }

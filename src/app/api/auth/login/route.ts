@@ -4,15 +4,15 @@ import { getSession } from '@/lib/session'
 import { verifyPassword } from '@/lib/password'
 
 export async function POST(req: NextRequest) {
-  const { email, password } = (await req.json()) as { email?: string; password?: string }
-  const cleanEmail = email?.trim().toLowerCase() ?? ''
+  const { identifier, password } = (await req.json()) as { identifier?: string; password?: string }
+  const id = identifier?.trim().toLowerCase() ?? ''
 
-  const user = cleanEmail
-    ? await prisma.user.findUnique({ where: { email: cleanEmail } })
+  const user = id
+    ? await prisma.user.findFirst({ where: { OR: [{ login: id }, { email: id }] } })
     : null
 
   if (!user?.passwordHash || !password || !(await verifyPassword(password, user.passwordHash))) {
-    return NextResponse.json({ error: 'Неверная почта или пароль' }, { status: 401 })
+    return NextResponse.json({ error: 'Неверный логин или пароль' }, { status: 401 })
   }
 
   const session = await getSession()

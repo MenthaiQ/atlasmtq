@@ -1,37 +1,57 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/db'
 import { getSession } from '@/lib/session'
-import { hashPassword } from '@/lib/password'
+import { hashPassword, checkPasswordStrength } from '@/lib/password'
 
-async function uniqueNickname(base: string) {
-  const clean = base.toLowerCase().replace(/[^a-z0-9_]/g, '_').slice(0, 24) || 'user'
-  let nick = clean
-  let n = 1
-  while (await prisma.user.findUnique({ where: { nickname: nick } })) {
-    nick = `${clean}_${n++}`
-  }
-  return nick
+type Body = {
+  login?: string
+  nickname?: string
+  email?: string
+  password?: string
+  passwordRepeat?: string
+  consent?: boolean
 }
 
 export async function POST(req: NextRequest) {
-  const { email, password } = (await req.json()) as { email?: string; password?: string }
-  const cleanEmail = email?.trim().toLowerCase() ?? ''
+  const body = (await req.json()) as Body
+  const login = body.login?.trim().toLowerCase() ?? ''
+  const nickname = body.nickname?.trim() ?? ''
+  const email = body.email?.trim().toLowerCase() ?? ''
+  const password = body.password ?? ''
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+  if (!/^[a-z0-9_]{3,20}$/.test(login)) {
+    return NextResponse.json({ error: 'Логин: 3–20 символов, латиница, цифры и _' }, { status: 400 })
+  }
+  if (!/^[a-zA-Zа-яА-ЯёЁ0-9_]{3,24}$/.test(nickname)) {
+    return NextResponse.json({ error: 'Никнейм: 3–24 символа, буквы, цифры и _' }, { status: 400 })
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return NextResponse.json({ error: 'Укажите корректную почту' }, { status: 400 })
   }
-  if (!password || password.length < 8) {
-    return NextResponse.json({ error: 'Пароль не короче 8 символов' }, { status: 400 })
+  if (password !== body.passwordRepeat) {
+    return NextResponse.json({ error: 'Пароли не совпадают' }, { status: 400 })
   }
-  if (await prisma.user.findUnique({ where: { email: cleanEmail } })) {
-    return NextResponse.json({ error: 'Такая почта уже зарегистрирована' }, { status: 409 })
+  const weak = checkPasswordStrength(password)
+  if (weak) return NextResponse.json({ error: weak }, { status: 400 })
+  if (!body.consent) {
+    return NextResponse.json({ error: 'Нужно согласие с политикой обработки данных' }, { status: 400 })
+  }
+
+  const taken = await prisma.user.findFirst({
+    where: { OR: [{ login }, { email }, { nickname }] },
+  })
+  if (taken) {
+    const field = taken.login === login ? 'Логин' : taken.email === email ? 'Почта' : 'Никнейм'
+    return NextResponse.json({ error: `${field} уже занят` }, { status: 409 })
   }
 
   const user = await prisma.user.create({
     data: {
-      email: cleanEmail,
+      login,
+      nickname,
+      email,
       passwordHash: await hashPassword(password),
-      nickname: await uniqueNickname(cleanEmail.split('@')[0]),
+      consentAt: new Date(),
     },
   })
 
