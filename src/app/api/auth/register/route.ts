@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { randomBytes } from 'crypto'
 import { prisma } from '@/lib/db'
 import { getSession } from '@/lib/session'
 import { hashPassword, checkPasswordStrength } from '@/lib/password'
-import { randomBytes } from 'crypto'
 import { sendMail } from '@/lib/mail'
 
 type Body = {
@@ -60,17 +60,25 @@ export async function POST(req: NextRequest) {
     },
   })
 
-  const link = `${process.env.APP_URL}/api/auth/verify?token=${verifyToken}`
+  const appUrl = process.env.APP_URL ?? 'https://atlasmtq.vercel.app'
+  const link = `${appUrl}/api/auth/verify?token=${verifyToken}`
+
   await sendMail(
     email,
     'Подтвердите почту',
-    `<p>Здравствуйте, ${nickname}!</p><p>Подтвердите почту, перейдя по ссылке:</p><p><a href="${link}">${link}</a></p><p>Ссылка действует 24 часа.</p>`
+    `<p>Здравствуйте, ${nickname}!</p>
+     <p>Вы зарегистрировались в Атласе русской хтони. Подтвердите почту, перейдя по ссылке:</p>
+     <p><a href="${link}">${link}</a></p>
+     <p>Ссылка действует 24 часа. Если это были не вы, просто проигнорируйте письмо.</p>`
   )
-  await sendMail(
-    process.env.ADMIN_EMAIL ?? email,
-    'Новая регистрация в атласе',
-    `<p>Новый пользователь: ${nickname} (${login}), ${email}</p>`
-  )
+
+  if (process.env.ADMIN_EMAIL) {
+    await sendMail(
+      process.env.ADMIN_EMAIL,
+      'Новая регистрация в атласе',
+      `<p>Новый пользователь: ${nickname} (${login}), ${email}</p>`
+    )
+  }
 
   const session = await getSession()
   session.userId = user.id

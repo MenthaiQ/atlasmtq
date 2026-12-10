@@ -8,21 +8,21 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  telegramId   BigInt?   @unique
-  login        String?   @unique
-  email        String?   @unique
-  passwordHash String?
-  nickname     String    @unique
-  displayName  String?
-  region       String?
-  city         String?
-  about        String?
-  avatarUrl    String?
-  galleryOpen  Boolean   @default(true)
-  consentAt    DateTime?
-  createdAt    DateTime  @default(now())
-  emailVerified   Boolean   @default(false)
-  verifyToken     String?   @unique
-  verifyExpires   DateTime?
+  id             String    @id @default(cuid())
+  telegramId     BigInt?   @unique
+  login          String?   @unique
+  email          String?   @unique
+  passwordHash   String?
+  nickname       String    @unique
+  displayName    String?
+  region         String?
+  city           String?
+  about          String?
+  avatarUrl      String?
+  galleryOpen    Boolean   @default(true)
+  consentAt      DateTime?
+  emailVerified  Boolean   @default(false)
+  verifyToken    String?   @unique
+  verifyExpires  DateTime?
+  createdAt      DateTime  @default(now())
 }
