@@ -10,30 +10,43 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-3 gap-2 sm:gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-px bg-gray-800 border border-gray-800 sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo, index) => (
           <button
             key={photo.id}
             onClick={() => setActiveIndex(index)}
-            className="relative overflow-hidden rounded-xl bg-[#1b1b1b] text-left"
+            className="group relative flex flex-col bg-[#16171b] text-left transition hover:bg-[#1c1d22]"
           >
-            <div className="aspect-[4/3] w-full" style={{ background: photo.background }} />
-            <div className="p-2 sm:p-4">
-              <span className="block truncate text-xs font-medium text-white sm:text-base">{photo.title}</span>
-              <span className="mt-1 hidden truncate text-sm text-gray-400 sm:block">
+            <div className="aspect-[4/3] w-full overflow-hidden">
+              <div
+                className="h-full w-full transition duration-500 group-hover:scale-[1.03]"
+                style={{ background: photo.background }}
+              />
+            </div>
+
+            <div className="flex flex-1 flex-col p-3 sm:p-5">
+              <span className="block truncate text-sm font-bold text-white sm:text-base">
+                {photo.title}
+              </span>
+              <span className="mt-1 hidden truncate text-xs text-gray-400 sm:block">
                 {photo.region} · @{photo.author}
               </span>
-              <div className="mt-2 hidden flex-wrap gap-2 pr-16 sm:flex">
+
+              <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
                 {photo.tags.map((tag) => (
-                  <span key={tag} className="rounded-full bg-[#262626] px-2.5 py-0.5 text-xs text-gray-400">
+                  <span
+                    key={tag}
+                    className="border border-gray-700 px-2 py-0.5 text-[10px] uppercase tracking-widest text-gray-500"
+                  >
                     {tag}
                   </span>
                 ))}
               </div>
+
+              <span className="mt-auto hidden pt-3 text-[10px] uppercase tracking-widest text-gray-600 sm:block">
+                {relativeTime(photo.publishedAt, now)}
+              </span>
             </div>
-            <span className="absolute bottom-2 right-2 hidden text-[10px] text-gray-500 sm:bottom-4 sm:right-4 sm:block sm:text-xs">
-              {relativeTime(photo.publishedAt, now)}
-            </span>
           </button>
         ))}
       </section>
@@ -105,13 +118,16 @@ export function PhotoViewer({
     <div className={`flex items-center gap-3 ${className}`}>
       <button
         onClick={() => setLikedIds((v) => ({ ...v, [photo.id]: !v[photo.id] }))}
-        className={`rounded-lg border px-4 py-2 text-sm ${
-          liked ? 'border-white bg-white text-black' : 'border-gray-700 text-gray-300'
+        className={`border px-4 py-2 text-xs uppercase tracking-widest transition ${
+          liked ? 'border-white bg-white text-black' : 'border-gray-700 text-gray-300 hover:border-gray-500'
         }`}
       >
         {liked ? '♥ Нравится' : '♡ Нравится'}
       </button>
-      <button onClick={share} className="rounded-lg border border-gray-700 px-4 py-2 text-sm text-gray-300">
+      <button
+        onClick={share}
+        className="border border-gray-700 px-4 py-2 text-xs uppercase tracking-widest text-gray-300 transition hover:border-gray-500"
+      >
         Поделиться
       </button>
     </div>
@@ -119,7 +135,7 @@ export function PhotoViewer({
 
   const authorBlock = (
     <div className="flex items-start gap-3">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2a2a2a] text-lg font-medium text-white">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center border border-gray-700 bg-[#1b1b1b] text-lg font-medium text-white">
         {photo.author.charAt(0).toUpperCase()}
       </div>
       <div className="min-w-0 flex-1">
@@ -129,7 +145,7 @@ export function PhotoViewer({
       <button
         disabled
         title="Подписки появятся позже"
-        className="shrink-0 whitespace-nowrap rounded-lg border border-gray-700 px-3 py-1.5 text-sm text-gray-500"
+        className="shrink-0 whitespace-nowrap border border-gray-700 px-3 py-1.5 text-xs uppercase tracking-widest text-gray-500"
       >
         Подписаться
       </button>
@@ -139,11 +155,11 @@ export function PhotoViewer({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 zoom-in"
+      className="zoom-in fixed inset-0 z-50 flex items-center justify-center bg-black/85"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:rounded-2xl"
+        className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:border md:border-gray-800"
       >
         {/* Полоса сверху только на телефоне: сдвигает кадр вниз */}
         <div className="h-[max(env(safe-area-inset-top),2.5rem)] w-full shrink-0 bg-black md:hidden" />
@@ -151,7 +167,7 @@ export function PhotoViewer({
         <button
           onClick={onClose}
           aria-label="Закрыть"
-          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-black/60 text-lg text-white hover:bg-black/80"
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center border border-gray-700 bg-black/70 text-lg text-white hover:border-gray-500"
         >
           ×
         </button>
@@ -178,13 +194,13 @@ export function PhotoViewer({
           />
           <button
             onClick={() => step(-1)}
-            className="absolute left-4 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 px-3 py-2 text-white md:block"
+            className="absolute left-4 top-1/2 hidden -translate-y-1/2 border border-gray-700 bg-black/70 px-3 py-2 text-white hover:border-gray-500 md:block"
           >
             ←
           </button>
           <button
             onClick={() => step(1)}
-            className="absolute right-4 top-1/2 hidden -translate-y-1/2 rounded-full bg-black/60 px-3 py-2 text-white md:block"
+            className="absolute right-4 top-1/2 hidden -translate-y-1/2 border border-gray-700 bg-black/70 px-3 py-2 text-white hover:border-gray-500 md:block"
           >
             →
           </button>
@@ -195,7 +211,7 @@ export function PhotoViewer({
           становятся элементами общей колонки, которые расставляются через order.
           На компьютере это обычная правая панель.
         */}
-        <div className="contents md:flex md:w-[380px] md:shrink-0 md:flex-col md:gap-5 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#161616] md:p-6">
+        <div className="contents md:flex md:w-[380px] md:shrink-0 md:flex-col md:gap-5 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#16171b] md:p-6">
           <div className="order-2 shrink-0 md:hidden">{actionBar('px-4 pt-4')}</div>
 
           <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-0 md:pr-14">
@@ -204,15 +220,18 @@ export function PhotoViewer({
 
           <div className="order-4 shrink-0 px-4 md:order-none md:px-0">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 className="min-w-0 text-lg font-semibold text-white">{photo.title}</h2>
-              <span className="shrink-0 whitespace-nowrap text-sm text-gray-500">
+              <h2 className="min-w-0 text-lg font-bold text-white">{photo.title}</h2>
+              <span className="shrink-0 whitespace-nowrap text-[10px] uppercase tracking-widest text-gray-600">
                 {relativeTime(photo.publishedAt, now)}
               </span>
             </div>
-            {photo.description && <p className="mt-2 text-gray-400">{photo.description}</p>}
-            <div className="mt-3 flex flex-wrap gap-2">
+            {photo.description && <p className="mt-2 text-sm leading-relaxed text-gray-400">{photo.description}</p>}
+            <div className="mt-3 flex flex-wrap gap-1.5">
               {photo.tags.map((tag) => (
-                <span key={tag} className="rounded-full bg-[#262626] px-2.5 py-0.5 text-xs text-gray-400">
+                <span
+                  key={tag}
+                  className="border border-gray-700 px-2 py-0.5 text-[10px] uppercase tracking-widest text-gray-500"
+                >
                   {tag}
                 </span>
               ))}
@@ -222,11 +241,11 @@ export function PhotoViewer({
           <div className="order-6 hidden shrink-0 md:order-none md:block">{actionBar('')}</div>
 
           <div className="order-5 shrink-0 px-4 pb-6 md:order-none md:px-0 md:pb-0">
-            <p className="mb-2 text-sm text-gray-500">Комментарии</p>
+            <p className="mb-2 text-xs uppercase tracking-widest text-gray-500">Комментарии</p>
             <textarea
               disabled
               placeholder="Комментарии появятся позже"
-              className="w-full rounded-lg border border-gray-800 bg-[#1b1b1b] p-3 text-sm text-gray-500"
+              className="w-full border border-gray-800 bg-[#1b1b1b] p-3 text-sm text-gray-500"
               rows={3}
             />
           </div>

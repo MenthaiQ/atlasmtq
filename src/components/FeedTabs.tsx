@@ -11,7 +11,9 @@ import { todayScore } from '@/lib/ranking'
 // Карта работает только в браузере, поэтому подключаем её без серверного рендеринга
 const MapView = dynamic(() => import('@/components/MapView'), {
   ssr: false,
-  loading: () => <p className="mt-10 text-center text-gray-500">Загрузка карты…</p>,
+  loading: () => (
+    <p className="mt-10 text-center text-xs uppercase tracking-widest text-gray-500">Загрузка карты…</p>
+  ),
 })
 
 const tabs = [
@@ -51,13 +53,19 @@ export default function FeedTabs() {
 
   return (
     <>
-      <nav className="mx-auto mt-5 flex max-w-6xl gap-2 overflow-x-auto pb-1">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Лента фотографий</p>
+      </div>
+
+      <nav className="mx-auto mt-5 flex max-w-6xl gap-1 overflow-x-auto border-b border-gray-800 pb-0">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
-            className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm ${
-              tab === t.id ? 'bg-gray-200 text-black' : 'border border-gray-700 text-gray-400'
+            className={`-mb-px shrink-0 whitespace-nowrap border-b-2 px-4 py-2.5 text-xs uppercase tracking-widest transition ${
+              tab === t.id
+                ? 'border-white text-white'
+                : 'border-transparent text-gray-500 hover:text-gray-300'
             }`}
           >
             {t.label}
@@ -73,8 +81,10 @@ export default function FeedTabs() {
               <button
                 key={tag}
                 onClick={() => toggleTag(tag)}
-                className={`whitespace-nowrap rounded-full px-3 py-1 text-xs ${
-                  active ? 'bg-white text-black' : 'bg-[#262626] text-gray-400'
+                className={`shrink-0 whitespace-nowrap border px-3 py-1 text-[11px] uppercase tracking-widest transition ${
+                  active
+                    ? 'border-white bg-white text-black'
+                    : 'border-gray-700 text-gray-400 hover:border-gray-500 hover:text-gray-200'
                 }`}
               >
                 {tag}
@@ -89,7 +99,7 @@ export default function FeedTabs() {
       ) : tab === 'map' ? (
         <MapView />
       ) : list.length === 0 ? (
-        <p className="mx-auto mt-10 max-w-6xl text-center text-gray-400">
+        <p className="mx-auto mt-10 max-w-6xl text-center text-sm text-gray-500">
           По этим тегам пока ничего нет.
         </p>
       ) : (
