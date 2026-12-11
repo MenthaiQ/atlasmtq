@@ -8,7 +8,7 @@ export default function SiteHeader({ userArea }: { userArea: React.ReactNode }) 
   const links = [
     { href: '/#feed', label: 'Лента', match: '/' },
     { href: '/map', label: 'Карта', match: '/map' },
-    { href: '/#about', label: 'О проекте', match: '/about' },
+    { href: '/about', label: 'О проекте', match: '/about' },
     { href: '/rules', label: 'Правила', match: '/rules' },
   ]
 
