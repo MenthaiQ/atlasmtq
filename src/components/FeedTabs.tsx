@@ -57,7 +57,7 @@ export default function FeedTabs() {
         <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Лента фотографий</p>
       </div>
 
-      <nav className="mx-auto mt-5 flex max-w-6xl gap-1 overflow-x-auto border-b border-gray-800 pb-0">
+      <nav className="mx-auto mt-5 flex max-w-6xl gap-1 overflow-x-auto border-b border-gray-800 pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {tabs.map((t) => (
           <button
             key={t.id}
@@ -74,7 +74,7 @@ export default function FeedTabs() {
       </nav>
 
       {showFilters && (
-        <div className="mx-auto mt-4 flex max-w-6xl gap-2 overflow-x-auto pb-1">
+        <div className="mx-auto mt-4 flex max-w-6xl gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {filterTags.map((tag) => {
             const active = selectedTags.includes(tag)
             return (
