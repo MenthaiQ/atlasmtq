@@ -137,7 +137,6 @@ export default function EmailAuthForm({ resetDone = false }: { resetDone?: boole
         ) : (
           <>
             <AvailabilityField
-              label="Логин"
               name="login"
               kind="login"
               placeholder="Логин (латиница, цифры, _)"
@@ -147,7 +146,6 @@ export default function EmailAuthForm({ resetDone = false }: { resetDone?: boole
             />
             <input className={inputClass} placeholder="Никнейм (как вас видят на карте)" required value={form.nickname} onChange={set('nickname')} />
             <AvailabilityField
-              label="Почта"
               name="email"
               type="email"
               kind="email"
