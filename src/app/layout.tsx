@@ -57,9 +57,7 @@ export default function RootLayout({
           />
         </Suspense>
         {children}
-        <UploadButton />
-      </body>
-        
+        <UploadButton />        
       </body>
     </html>
   )
