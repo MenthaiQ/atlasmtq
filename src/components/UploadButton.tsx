@@ -1,11 +1,13 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import UploadDialog from '@/components/UploadDialog'
 
 const MAX_SIZE = 15 * 1024 * 1024
 
 export default function UploadButton() {
+  const pathname = usePathname()
   const inputRef = useRef<HTMLInputElement>(null)
   const [file, setFile] = useState<File | null>(null)
   const [error, setError] = useState('')
@@ -29,6 +31,9 @@ export default function UploadButton() {
     setError('')
     setFile(picked)
   }
+
+  // кнопка только на ленте (главная)
+  if (pathname !== '/') return null
 
   return (
     <>
