@@ -43,34 +43,36 @@ async function ProfileContent() {
       <p className="mt-10 text-xs uppercase tracking-[0.3em] text-gray-500">Профиль</p>
       <h1 className="mt-4 text-3xl font-bold text-white sm:text-5xl">@{user.nickname}</h1>
 
-      <div className="mt-10 flex items-start gap-5 border border-gray-800 bg-[#16171b] p-6">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center border border-gray-700 bg-[#1b1b1b] text-2xl font-medium text-white">
-          {user.nickname.charAt(0).toUpperCase()}
-        </div>
-        <div className="min-w-0 flex-1">
-          <p className="text-white">@{user.nickname}</p>
-          <p className="mt-1 text-sm text-gray-400">{user.region ?? 'Регион не указан'}</p>
-          <p className="mt-3 text-sm leading-relaxed text-gray-400">
-            {user.about ?? 'Коротко о себе появится здесь.'}
-          </p>
-        </div>
-        <button
-          disabled
-          title="Появится позже"
-          className="shrink-0 border border-gray-700 px-4 py-2 text-xs uppercase tracking-widest text-gray-500"
-        >
-          Редактировать
-        </button>
-      </div>
-
-      {/* Одна плашка со статистикой: тонкие линии между ячейками через gap */}
-      <div className="mt-4 grid grid-cols-2 gap-px border border-gray-800 bg-[#0d0e11] sm:grid-cols-4">
-        {stats.map((s) => (
-          <div key={s.label} className="bg-[#16171b] p-5">
-            <p className="text-[10px] uppercase tracking-widest text-gray-500">{s.label}</p>
-            <p className="mt-2 text-2xl font-bold text-white">{s.value}</p>
+      {/* Одна плашка: данные пользователя сверху, статистика снизу, линия между ними */}
+      <div className="mt-10 border border-gray-800 bg-[#16171b]">
+        <div className="flex flex-wrap items-start gap-5 p-6">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center border border-gray-700 bg-[#1b1b1b] text-2xl font-medium text-white">
+            {user.nickname.charAt(0).toUpperCase()}
           </div>
-        ))}
+          <div className="min-w-0 flex-1">
+            <p className="text-white">@{user.nickname}</p>
+            <p className="mt-1 text-sm text-gray-400">{user.region ?? 'Регион не указан'}</p>
+            <p className="mt-3 text-sm leading-relaxed text-gray-400">
+              {user.about ?? 'Коротко о себе появится здесь.'}
+            </p>
+          </div>
+          <button
+            disabled
+            title="Появится позже"
+            className="shrink-0 border border-gray-700 px-4 py-2 text-xs uppercase tracking-widest text-gray-500"
+          >
+            Редактировать
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 gap-px border-t border-gray-800 bg-[#0d0e11] sm:grid-cols-4">
+          {stats.map((s) => (
+            <div key={s.label} className="bg-[#16171b] p-5">
+              <p className="text-[10px] uppercase tracking-widest text-gray-500">{s.label}</p>
+              <p className="mt-2 text-2xl font-bold text-white">{s.value}</p>
+            </div>
+          ))}
+        </div>
       </div>
 
       <p className="mt-4 text-xs uppercase tracking-widest text-gray-600">
