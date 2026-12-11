@@ -43,7 +43,8 @@ export default function UploadButton() {
       <button
         onClick={() => inputRef.current?.click()}
         aria-label="Добавить снимок"
-        className="fixed bottom-6 right-6 z-[100] flex h-14 w-14 items-center justify-center rounded-full bg-white text-3xl text-black shadow-lg transition hover:scale-105 active:scale-95"      >
+        className="fixed bottom-[calc(env(safe-area-inset-bottom)+1.5rem)] right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-white text-3xl leading-none text-black shadow-lg shadow-black/50 hover:bg-gray-200"
+      >
         +
       </button>
 

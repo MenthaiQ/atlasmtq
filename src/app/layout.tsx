@@ -5,6 +5,7 @@ import './globals.css'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
 import SiteHeader from '@/components/SiteHeader'
 import UserArea from '@/components/UserArea'
+import UploadButton from '@/components/UploadButton'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -56,6 +57,9 @@ export default function RootLayout({
           />
         </Suspense>
         {children}
+        <UploadButton />
+      </body>
+        
       </body>
     </html>
   )
