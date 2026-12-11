@@ -10,7 +10,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
 
   return (
     <>
-      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-px border border-gray-800 sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-px sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo, index) => (
           <button
             key={photo.id}
