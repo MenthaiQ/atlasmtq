@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
+import AvailabilityField from '@/components/AvailabilityField'
 
 const inputClass =
   'w-full rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 pr-16 text-white placeholder:text-gray-600'
@@ -135,9 +136,26 @@ export default function EmailAuthForm({ resetDone = false }: { resetDone?: boole
           </>
         ) : (
           <>
-            <input className={inputClass} placeholder="Логин (латиница, цифры, _)" required value={form.login} onChange={set('login')} />
+            <AvailabilityField
+              label="Логин"
+              name="login"
+              kind="login"
+              placeholder="Логин (латиница, цифры, _)"
+              autoComplete="username"
+              value={form.login}
+              onChange={(v) => setForm((f) => ({ ...f, login: v }))}
+            />
             <input className={inputClass} placeholder="Никнейм (как вас видят на карте)" required value={form.nickname} onChange={set('nickname')} />
-            <input className={inputClass} type="email" placeholder="Почта" required value={form.email} onChange={set('email')} />
+            <AvailabilityField
+              label="Почта"
+              name="email"
+              type="email"
+              kind="email"
+              placeholder="Почта"
+              autoComplete="email"
+              value={form.email}
+              onChange={(v) => setForm((f) => ({ ...f, email: v }))}
+            />
             <PasswordInput
               placeholder="Пароль (от 8 символов, буквы и цифры)"
               minLength={8}
