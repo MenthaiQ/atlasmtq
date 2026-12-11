@@ -24,15 +24,23 @@ async function ProfileContent() {
     )
   }
 
-  // заглушка: снимки автора из моковых данных, потом заменим на базу
-  const myPhotos = mockPhotos.filter((p) => p.author === user.nickname).slice(0, 6)
+  // заглушки, потом заменим на данные из базы
+  const allMyPhotos = mockPhotos.filter((p) => p.author === user.nickname)
+  const myPhotos = allMyPhotos.slice(0, 6)
   const joined = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
     : '—'
 
+  const stats = [
+    { label: 'Снимков', value: allMyPhotos.length },
+    { label: 'Лайков', value: 0 },
+    { label: 'Подписчиков', value: 0 },
+    { label: 'Подписок', value: 0 },
+  ]
+
   return (
     <>
-      <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Профиль</p>
+      <p className="mt-10 text-xs uppercase tracking-[0.3em] text-gray-500">Профиль</p>
       <h1 className="mt-4 text-3xl font-bold text-white sm:text-5xl">@{user.nickname}</h1>
 
       <div className="mt-10 flex items-start gap-5 border border-gray-800 bg-[#16171b] p-6">
@@ -55,24 +63,25 @@ async function ProfileContent() {
         </button>
       </div>
 
-      <div className="mt-4 grid gap-px border border-gray-800 bg-[var(--background)] sm:grid-cols-3">
-        {[
-          { label: 'Снимков', value: myPhotos.length },
-          { label: 'Лайков', value: 0 },
-          { label: 'В атласе с', value: joined },
-        ].map((s) => (
-          <div key={s.label} className="bg-[#16171b] p-6">
-            <p className="text-xs uppercase tracking-widest text-gray-500">{s.label}</p>
-            <p className="mt-3 text-2xl font-bold text-white">{s.value}</p>
+      {/* Одна плашка со статистикой: тонкие линии между ячейками через gap */}
+      <div className="mt-4 grid grid-cols-2 gap-px border border-gray-800 bg-[#0d0e11] sm:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="bg-[#16171b] p-5">
+            <p className="text-[10px] uppercase tracking-widest text-gray-500">{s.label}</p>
+            <p className="mt-2 text-2xl font-bold text-white">{s.value}</p>
           </div>
         ))}
       </div>
+
+      <p className="mt-4 text-xs uppercase tracking-widest text-gray-600">
+        В атласе с {joined}
+      </p>
 
       <h2 className="mt-14 text-xs uppercase tracking-[0.3em] text-gray-500">Мои снимки</h2>
       {myPhotos.length === 0 ? (
         <p className="mt-6 text-sm text-gray-500">Пока нет опубликованных снимков.</p>
       ) : (
-        <section className="mt-6 grid grid-cols-2 gap-px bg-[var(--background)] lg:grid-cols-3">
+        <section className="mt-6 grid grid-cols-2 gap-px border border-gray-800 bg-[#0d0e11] lg:grid-cols-3">
           {myPhotos.map((p) => (
             <div key={p.id} className="flex flex-col bg-[#16171b]">
               <div className="aspect-[4/3] w-full" style={{ background: p.background }} />
@@ -98,9 +107,9 @@ async function ProfileContent() {
 
 export default function ProfilePage() {
   return (
-    <main className="min-h-screen px-4 py-16 text-gray-200">
+    <main className="min-h-screen px-4 pb-16 text-gray-200">
       <div className="mx-auto max-w-6xl">
-        <Link href="/" className="text-xs uppercase tracking-widest text-gray-500 hover:text-gray-300">
+        <Link href="/" className="mt-10 inline-block text-xs uppercase tracking-widest text-gray-500 hover:text-gray-300">
           ← На главную
         </Link>
         <Suspense fallback={null}>
