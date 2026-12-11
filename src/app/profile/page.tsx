@@ -41,38 +41,38 @@ async function ProfileContent() {
   return (
     <>
       <p className="mt-10 text-xs uppercase tracking-[0.3em] text-gray-500">Профиль</p>
-      <h1 className="mt-4 text-3xl font-bold text-white sm:text-5xl">@{user.nickname}</h1>
 
-      {/* Одна плашка: данные пользователя сверху, статистика снизу, линия между ними */}
-    <div className="mt-10 border border-gray-800 bg-[#16171b]">
-  <div className="flex items-center justify-between gap-3 p-4">
-    <div className="flex min-w-0 items-center gap-3">
-      <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-gray-700 bg-[#1b1b1b] text-lg font-medium text-white">
-        {user.nickname.charAt(0).toUpperCase()}
-      </div>
-      <div className="min-w-0">
-        <p className="truncate text-sm text-white">@{user.nickname}</p>
-        <p className="truncate text-xs text-gray-400">{user.region ?? 'Регион не указан'}</p>
-      </div>
-    </div>
-    <button
-      disabled
-      title="Появится позже"
-      className="shrink-0 border border-gray-700 px-3 py-1.5 text-[10px] uppercase tracking-widest text-gray-500"
-    >
-      Редактировать
-    </button>
-  </div>
+      {/* Одна полоска: аватар и ник, статистика, кнопка. На телефоне статистика уходит на отдельную строку */}
+      <div className="mt-6 flex flex-wrap items-stretch border border-gray-800 bg-[#16171b]">
+        <div className="flex min-w-0 flex-1 items-center gap-3 p-4 md:flex-none md:w-56">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-gray-700 bg-[#1b1b1b] text-lg font-medium text-white">
+            {user.nickname.charAt(0).toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-white">@{user.nickname}</p>
+            <p className="truncate text-xs text-gray-400">{user.region ?? 'Регион не указан'}</p>
+          </div>
+        </div>
 
-  <div className="grid grid-cols-4 gap-px border-t border-gray-800 bg-[#0d0e11]">
-    {stats.map((s) => (
-      <div key={s.label} className="bg-[#16171b] px-2 py-3 text-center">
-        <p className="text-[8px] uppercase tracking-wider text-gray-500 sm:text-[9px]">{s.label}</p>
-        <p className="mt-1 text-base font-bold text-white">{s.value}</p>
+        <div className="order-last grid w-full grid-cols-4 gap-px border-t border-gray-800 bg-[#0d0e11] md:order-none md:w-auto md:flex-1 md:border-t-0 md:border-l">
+          {stats.map((s) => (
+            <div key={s.label} className="bg-[#16171b] px-2 py-3 text-center md:px-4">
+              <p className="text-[8px] uppercase tracking-wider text-gray-500 md:text-[9px]">{s.label}</p>
+              <p className="mt-1 text-base font-bold text-white">{s.value}</p>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex items-center p-4 md:border-l md:border-gray-800">
+          <button
+            disabled
+            title="Появится позже"
+            className="shrink-0 border border-gray-700 px-3 py-1.5 text-[10px] uppercase tracking-widest text-gray-500"
+          >
+            Редактировать
+          </button>
+        </div>
       </div>
-    ))}
-  </div>
-</div>
 
       <p className="mt-4 text-xs uppercase tracking-widest text-gray-600">
         В атласе с {joined}
