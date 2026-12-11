@@ -5,12 +5,12 @@ import { usePathname } from 'next/navigation'
 
 export default function SiteHeader({ userArea }: { userArea: React.ReactNode }) {
   const pathname = usePathname()
-  const links = [
-    { href: '/#feed', label: 'Лента', match: '/' },
+const links = [
+    { href: '/', label: 'Лента', match: '/' },
     { href: '/map', label: 'Карта', match: '/map' },
     { href: '/about', label: 'О проекте', match: '/about' },
     { href: '/rules', label: 'Правила', match: '/rules' },
-  ]
+]
 
   return (
     <header className="sticky top-0 z-50 border-b border-gray-800 bg-[#0d0e11]/95 backdrop-blur">
