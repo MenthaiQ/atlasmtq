@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from 'next'
+import { Suspense } from 'react'
 import { Geist, Geist_Mono } from 'next/font/google'
 import './globals.css'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
+import SiteHeader from '@/components/SiteHeader'
+import UserArea from '@/components/UserArea'
 
 const geistSans = Geist({
   variable: '--font-geist-sans',
@@ -41,8 +44,17 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} bg-[#0d0e11] text-gray-200 antialiased`}>
         <ServiceWorkerRegister />
+        <Suspense fallback={null}>
+          <SiteHeader
+            userArea={
+              <Suspense fallback={null}>
+                <UserArea />
+              </Suspense>
+            }
+          />
+        </Suspense>
         {children}
       </body>
     </html>
