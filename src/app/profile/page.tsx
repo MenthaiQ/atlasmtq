@@ -31,65 +31,58 @@ async function ProfileContent() {
     ? new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
     : '—'
 
+  // подписчики и подписки скрыты, пока не работают
   const stats = [
     { label: 'Снимков', value: allMyPhotos.length },
     { label: 'Лайков', value: 0 },
-    { label: 'Подписчиков', value: 0 },
-    { label: 'Подписок', value: 0 },
   ]
 
   return (
     <>
       <p className="mt-10 text-xs uppercase tracking-[0.3em] text-gray-500">Профиль</p>
 
-      {/* На телефоне: строка 1 — аватар, ник, кнопка; строка 2 — статистика. На компьютере — в одну линию */}
-      <div className="mt-6 grid grid-cols-1 border border-gray-800 bg-[#16171b] md:grid-cols-[14rem_1fr_auto]">
-        <div className="flex items-center justify-between gap-3 p-4 md:justify-start md:border-r md:border-gray-800">
-          <div className="flex min-w-0 items-center gap-3">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-gray-700 bg-[#1b1b1b] text-lg font-medium text-white">
-              {user.nickname.charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-white">@{user.nickname}</p>
-              <p className="truncate text-xs text-gray-400">{user.region ?? 'Регион не указан'}</p>
-            </div>
+      {/* Полоска: аватар, ник, дата, статистика, кнопка-заглушка */}
+      <div className="mt-6 grid grid-cols-1 border border-gray-800 bg-[#16171b] md:grid-cols-[1fr_auto_auto]">
+        <div className="flex items-center gap-4 p-5">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-gray-700 bg-[#1b1b1b] text-xl font-medium text-white">
+            {user.nickname.charAt(0).toUpperCase()}
           </div>
-          <button
-            disabled
-            title="Появится позже"
-            className="shrink-0 border border-gray-700 px-3 py-1.5 text-[10px] uppercase tracking-widest text-gray-500 md:hidden"
-          >
-            Редактировать
-          </button>
+          <div className="min-w-0">
+            <p className="truncate text-base font-medium text-white">@{user.nickname}</p>
+            <p className="truncate text-sm text-gray-400">{user.region ?? 'Регион не указан'}</p>
+            <p className="mt-1 text-xs uppercase tracking-widest text-gray-500">В атласе с {joined}</p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-4 gap-px border-t border-gray-800 bg-[#0d0e11] md:border-t-0">
+        <div className="grid grid-cols-2 gap-px border-t border-gray-800 bg-[#0d0e11] md:border-t-0 md:border-l">
           {stats.map((s) => (
-            <div key={s.label} className="bg-[#16171b] px-2 py-3 text-center">
-              <p className="text-[8px] uppercase tracking-wider text-gray-500 md:text-[9px]">{s.label}</p>
-              <p className="mt-1 text-base font-bold text-white">{s.value}</p>
+            <div key={s.label} className="bg-[#16171b] px-5 py-4 text-center md:min-w-[8rem]">
+              <p className="text-[10px] uppercase tracking-widest text-gray-500">{s.label}</p>
+              <p className="mt-1 text-xl font-bold text-white">{s.value}</p>
             </div>
           ))}
         </div>
 
-        <div className="hidden items-center p-4 md:flex md:border-l md:border-gray-800">
-          <button
-            disabled
-            title="Появится позже"
-            className="shrink-0 border border-gray-700 px-3 py-1.5 text-[10px] uppercase tracking-widest text-gray-500"
-          >
-            Редактировать
-          </button>
+        <div className="flex items-center justify-center border-t border-gray-800 p-4 md:border-l md:border-t-0 md:border-gray-800 md:px-6">
+          <span className="text-[10px] uppercase tracking-widest text-gray-600">Редактирование скоро</span>
         </div>
       </div>
 
-      <p className="mt-4 text-xs uppercase tracking-widest text-gray-600">
-        В атласе с {joined}
-      </p>
+      <h2 className="mt-14 text-xs uppercase tracking-[0.3em] text-gray-400">Мои снимки</h2>
 
-      <h2 className="mt-14 text-xs uppercase tracking-[0.3em] text-gray-500">Мои снимки</h2>
       {myPhotos.length === 0 ? (
-        <p className="mt-6 text-sm text-gray-500">Пока нет опубликованных снимков.</p>
+        <div className="mt-6 border border-dashed border-gray-700 bg-[#16171b] p-6 sm:p-8">
+          <p className="text-base font-bold text-white">Ваш первый снимок начинается с одного кадра</p>
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-400">
+            Загрузите фото места, которое вас тронуло: панельку, деревню или пустырь за гаражами.
+          </p>
+          <Link
+            href="/"
+            className="mt-5 inline-block border border-gray-600 px-5 py-2.5 text-xs uppercase tracking-widest text-white transition hover:border-gray-400"
+          >
+            Добавить снимок
+          </Link>
+        </div>
       ) : (
         <section className="mt-6 grid grid-cols-2 gap-px border border-gray-800 bg-[#0d0e11] lg:grid-cols-3">
           {myPhotos.map((p) => (
@@ -97,20 +90,14 @@ async function ProfileContent() {
               <div className="aspect-[4/3] w-full" style={{ background: p.background }} />
               <div className="p-3 sm:p-5">
                 <p className="truncate text-sm font-bold text-white">{p.title}</p>
+                <p className="mt-1 truncate text-xs text-gray-400">
+                  {p.region} · @{p.author}
+                </p>
               </div>
             </div>
           ))}
         </section>
       )}
-
-      <form action="/api/auth/logout" method="get" className="mt-14">
-        <button
-          type="submit"
-          className="border border-gray-700 px-5 py-2.5 text-xs uppercase tracking-widest text-gray-300 transition hover:border-gray-500"
-        >
-          Выйти
-        </button>
-      </form>
     </>
   )
 }
@@ -118,10 +105,7 @@ async function ProfileContent() {
 export default function ProfilePage() {
   return (
     <main className="min-h-screen px-4 pb-16 text-gray-200">
-      <div className="mx-auto max-w-6xl">
-        <Link href="/" className="mt-10 inline-block text-xs uppercase tracking-widest text-gray-500 hover:text-gray-300">
-          ← На главную
-        </Link>
+      <div className="mx-auto max-w-6xl pt-10">
         <Suspense fallback={null}>
           <ProfileContent />
         </Suspense>
