@@ -2,6 +2,15 @@ import { Suspense } from 'react'
 import HomeSections from '@/components/HomeSections'
 import UploadButton from '@/components/UploadButton'
 import VerifiedToast from '@/components/VerifiedToast'
+import { getPhotos } from '@/lib/photos'
+import { mockPhotos } from '@/lib/mock-photos'
+
+// Снимки из базы; пока база пуста, показываем моки
+async function Feed() {
+  const dbPhotos = await getPhotos()
+  const photos = dbPhotos.length > 0 ? dbPhotos : mockPhotos
+  return <HomeSections photos={photos} />
+}
 
 export default function Home() {
   return (
@@ -17,7 +26,9 @@ export default function Home() {
       </section>
 
       <div className="px-4 pb-32">
-        <HomeSections />
+        <Suspense fallback={null}>
+          <Feed />
+        </Suspense>
       </div>
 
       <UploadButton />

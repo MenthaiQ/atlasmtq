@@ -2,9 +2,8 @@
 
 import { useState } from 'react'
 import dynamic from 'next/dynamic'
-import PhotoFeed from '@/components/PhotoFeed'
+import PhotoFeed, { type FeedPhoto } from '@/components/PhotoFeed'
 import NearTab from '@/components/NearTab'
-import { mockPhotos, type Photo } from '@/lib/mock-photos'
 import { useNow } from '@/lib/time'
 import { todayScore } from '@/lib/ranking'
 
@@ -27,7 +26,7 @@ type TabId = (typeof tabs)[number]['id']
 
 const filterTags = ['панельки', 'деревни', 'старые сооружения', 'пейзаж', 'другое']
 
-export default function FeedTabs() {
+export default function FeedTabs({ photos }: { photos: FeedPhoto[] }) {
   const [tab, setTab] = useState<TabId>('all')
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const now = useNow()
@@ -38,7 +37,7 @@ export default function FeedTabs() {
     )
   }
 
-  let list: Photo[] = [...mockPhotos]
+  let list: FeedPhoto[] = [...photos]
   if (tab === 'all') {
     list.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   }

@@ -1,16 +1,40 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import type { Photo } from '@/lib/mock-photos'
 import { relativeTime, useNow } from '@/lib/time'
 
-export default function PhotoFeed({ photos }: { photos: Photo[] }) {
+// Общий тип для снимков из базы и из моков
+export type FeedPhoto = {
+  id: string
+  title: string
+  description?: string
+  region: string
+  author: string
+  tags: string[]
+  publishedAt: string
+  background?: string
+  imageUrl?: string | null
+}
+
+// Фото из базы показываем картинкой, моки — градиентом
+export function photoCoverStyle(p: FeedPhoto): React.CSSProperties {
+  if (p.imageUrl) {
+    return {
+      backgroundImage: `url(${p.imageUrl})`,
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+    }
+  }
+  return { background: p.background }
+}
+
+export default function PhotoFeed({ photos }: { photos: FeedPhoto[] }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const now = useNow()
 
   return (
     <>
-      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-px sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-px bg-gray-800 border border-gray-800 sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo, index) => (
           <button
             key={photo.id}
@@ -20,7 +44,7 @@ export default function PhotoFeed({ photos }: { photos: Photo[] }) {
             <div className="aspect-[4/3] w-full overflow-hidden">
               <div
                 className="h-full w-full transition duration-500 group-hover:scale-[1.03]"
-                style={{ background: photo.background }}
+                style={photoCoverStyle(photo)}
               />
             </div>
 
@@ -71,7 +95,7 @@ export function PhotoViewer({
   onClose,
   now,
 }: {
-  photos: Photo[]
+  photos: FeedPhoto[]
   index: number
   onIndexChange: (i: number) => void
   onClose: () => void
@@ -190,7 +214,7 @@ export function PhotoViewer({
             className={`aspect-[4/3] w-full md:aspect-auto md:h-full ${
               direction > 0 ? 'slide-from-right' : 'slide-from-left'
             }`}
-            style={{ background: photo.background }}
+            style={photoCoverStyle(photo)}
           />
           <button
             onClick={() => step(-1)}
