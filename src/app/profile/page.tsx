@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { getSession } from '@/lib/session'
 import { prisma } from '@/lib/db'
-import { mockPhotos } from '@/lib/mock-photos'
+import { getPhotosByNickname } from '@/lib/photos'
 import ProfileUploadButton from '@/components/ProfileUploadButton'
 
 async function ProfileContent() {
@@ -24,8 +24,7 @@ async function ProfileContent() {
     )
   }
 
-  // заглушки, потом заменим на данные из базы
-  const allMyPhotos = mockPhotos.filter((p) => p.author === user.nickname)
+  const allMyPhotos = await getPhotosByNickname(user.nickname)
   const myPhotos = allMyPhotos.slice(0, 6)
   const joined = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
@@ -84,7 +83,10 @@ async function ProfileContent() {
         <section className="mt-6 grid grid-cols-2 gap-px border border-gray-800 bg-[#0d0e11] lg:grid-cols-3">
           {myPhotos.map((p) => (
             <div key={p.id} className="flex flex-col bg-[#16171b]">
-              <div className="aspect-[4/3] w-full" style={{ background: p.background }} />
+              <div
+                className="aspect-[4/3] w-full bg-[#1b1b1b] bg-cover bg-center"
+                style={{ backgroundImage: `url(${p.imageUrl})` }}
+              />
               <div className="p-3 sm:p-5">
                 <p className="truncate text-sm font-bold text-white">{p.title}</p>
                 <p className="mt-1 truncate text-xs text-gray-400">
