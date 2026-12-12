@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 
 // Пока короткий список для проверки. Полный список субъектов РФ добавим позже.
 const regions = [
@@ -15,6 +16,7 @@ const regions = [
 ]
 
 export default function UploadDialog({ file, onClose }: { file: File; onClose: () => void }) {
+  const router = useRouter()
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [previewFailed, setPreviewFailed] = useState(false)
   const [title, setTitle] = useState('')
@@ -23,6 +25,8 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
   const [city, setCity] = useState('')
   const [geo, setGeo] = useState<'exact' | 'radius' | 'feed'>('exact')
   const [radiusKm, setRadiusKm] = useState(3)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
   // Превью создаём и освобождаем вместе с файлом
   useEffect(() => {
@@ -40,13 +44,38 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  const canSubmit = title.trim().length > 0 && region.length > 0
+  const canSubmit = title.trim().length > 0 && region.length > 0 && !submitting
 
-  const submit = (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!canSubmit) return
-    alert('Публикация появится на следующем шаге')
-    onClose()
+
+    setSubmitting(true)
+    setError('')
+
+    const data = new FormData()
+    data.append('file', file)
+    data.append('title', title.trim())
+    data.append('description', description.trim())
+    data.append('region', region)
+    data.append('city', city.trim())
+    data.append('geo', geo)
+    data.append('radiusKm', String(radiusKm))
+
+    try {
+      const res = await fetch('/api/photos', { method: 'POST', body: data })
+      const body = (await res.json().catch(() => ({}))) as { error?: string }
+      if (!res.ok) {
+        setError(body.error ?? 'Не удалось опубликовать снимок. Попробуйте ещё раз.')
+        setSubmitting(false)
+        return
+      }
+      onClose()
+      router.refresh()
+    } catch {
+      setError('Нет связи с сервером. Проверьте интернет и попробуйте ещё раз.')
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -98,6 +127,7 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={120}
+                disabled={submitting}
                 placeholder="Например: Панелька на закате"
                 className="rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 text-white placeholder:text-gray-600"
               />
@@ -110,6 +140,7 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
                 onChange={(e) => setDescription(e.target.value)}
                 maxLength={300}
                 rows={3}
+                disabled={submitting}
                 placeholder="Одна фраза о том, что вы почувствовали"
                 className="rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 text-white placeholder:text-gray-600"
               />
@@ -120,6 +151,7 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
               <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
+                disabled={submitting}
                 className="rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 text-white"
               >
                 <option value="">Выберите регион *</option>
@@ -133,6 +165,7 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
                 maxLength={80}
+                disabled={submitting}
                 placeholder="Город или населённый пункт"
                 className="mt-2 rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 text-white placeholder:text-gray-600"
               />
@@ -151,6 +184,7 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
                     name="geo"
                     value={o.value}
                     checked={geo === o.value}
+                    disabled={submitting}
                     onChange={() => setGeo(o.value as 'exact' | 'radius' | 'feed')}
                   />
                   {o.label}
@@ -160,6 +194,7 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
                 <select
                   value={radiusKm}
                   onChange={(e) => setRadiusKm(Number(e.target.value))}
+                  disabled={submitting}
                   className="mt-1 rounded-lg border border-gray-800 bg-[#1b1b1b] px-3 py-2 text-white"
                 >
                   {[1, 2, 3, 4, 5].map((r) => (
@@ -171,12 +206,14 @@ export default function UploadDialog({ file, onClose }: { file: File; onClose: (
               )}
             </fieldset>
 
+            {error && <p className="text-sm text-red-300">{error}</p>}
+
             <button
               type="submit"
               disabled={!canSubmit}
               className="mt-2 rounded-lg bg-white px-5 py-3 font-medium text-black disabled:cursor-not-allowed disabled:bg-gray-700 disabled:text-gray-400"
             >
-              Опубликовать
+              {submitting ? 'Публикуем…' : 'Опубликовать'}
             </button>
           </div>
         </form>

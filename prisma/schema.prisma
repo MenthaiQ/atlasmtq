@@ -28,4 +28,25 @@ model User {
   resetToken     String?   @unique
   resetExpires   DateTime?
   prevPasswordHash String?
+  photos         Photo[]
+}
+
+model Photo {
+  id          String   @id @default(cuid())
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title       String
+  description String?
+  imageUrl    String
+  region      String
+  city        String?
+  geo         String   @default("exact") // exact | radius | feed
+  radiusKm    Int?
+  latitude    Float?   // заполним, когда появится выбор точки на карте
+  longitude   Float?
+  tags        String[]
+  createdAt   DateTime @default(now())
+
+  @@index([authorId])
+  @@index([createdAt])
 }
