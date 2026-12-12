@@ -114,14 +114,14 @@ export function PhotoViewer({
   onIndexChange,
   onClose,
   now,
-  currentUser,
+  currentUser = null,
 }: {
   photos: FeedPhoto[]
   index: number
   onIndexChange: (i: number) => void
   onClose: () => void
   now: number | null
-  currentUser: string | null
+  currentUser?: string | null
 }) {
   const photo = photos[index]
   const [direction, setDirection] = useState<1 | -1>(1)
