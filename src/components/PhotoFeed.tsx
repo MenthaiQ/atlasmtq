@@ -17,13 +17,26 @@ export type FeedPhoto = {
   imageUrl?: string | null
 }
 
-// Фото из базы показываем картинкой, моки — градиентом
+// Карточка: фото заполняет ячейку и обрезается (cover)
 export function photoCoverStyle(p: FeedPhoto): React.CSSProperties {
   if (p.imageUrl) {
     return {
       backgroundImage: `url(${p.imageUrl})`,
       backgroundSize: 'cover',
       backgroundPosition: 'center',
+    }
+  }
+  return { background: p.background }
+}
+
+// Окно просмотра: фото показывается целиком (contain), без обрезки
+export function photoViewerStyle(p: FeedPhoto): React.CSSProperties {
+  if (p.imageUrl) {
+    return {
+      backgroundImage: `url(${p.imageUrl})`,
+      backgroundSize: 'contain',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
     }
   }
   return { background: p.background }
@@ -187,7 +200,7 @@ export function PhotoViewer({
       </div>
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-white">@{photo.author}</p>
-        <p className="break-words text-sm leading-snug text-gray-400">{photo.region}</p>
+        <p className="text-sm leading-snug text-gray-400">{photo.region}</p>
       </div>
       {isOwn ? (
         <PhotoMenu photoId={photo.id} onDeleted={onClose} className="shrink-0" />
@@ -241,7 +254,7 @@ export function PhotoViewer({
             className={`aspect-[4/3] w-full md:aspect-auto md:h-full ${
               direction > 0 ? 'slide-from-right' : 'slide-from-left'
             }`}
-            style={photoCoverStyle(photo)}
+            style={photoViewerStyle(photo)}
           />
           <button
             onClick={() => step(-1)}
@@ -265,7 +278,7 @@ export function PhotoViewer({
         <div className="contents md:flex md:w-[380px] md:shrink-0 md:flex-col md:gap-5 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#16171b] md:p-6">
           <div className="order-2 shrink-0 md:hidden">{actionBar('px-4 pt-4')}</div>
 
-          <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-0 md:pr-14">
+          <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-0">
             {authorBlock}
           </div>
 
