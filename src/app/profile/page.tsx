@@ -1,8 +1,8 @@
-import Link from 'next/link'
 import { Suspense } from 'react'
 import { getSession } from '@/lib/session'
 import { prisma } from '@/lib/db'
 import { mockPhotos } from '@/lib/mock-photos'
+import ProfileUploadButton from '@/components/ProfileUploadButton'
 
 async function ProfileContent() {
   const session = await getSession()
@@ -14,12 +14,12 @@ async function ProfileContent() {
     return (
       <div className="mt-10 border border-gray-800 bg-[#16171b] p-6">
         <p className="text-sm text-gray-400">Чтобы открыть профиль, войдите в аккаунт.</p>
-        <Link
+        <a
           href="/login"
           className="mt-4 inline-block border border-gray-600 px-4 py-2 text-xs uppercase tracking-widest text-white hover:border-gray-400"
         >
           Войти
-        </Link>
+        </a>
       </div>
     )
   }
@@ -76,12 +76,9 @@ async function ProfileContent() {
           <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-400">
             Загрузите фото места, которое вас тронуло: панельку, деревню или пустырь за гаражами.
           </p>
-          <Link
-            href="/"
-            className="mt-5 inline-block border border-gray-600 px-5 py-2.5 text-xs uppercase tracking-widest text-white transition hover:border-gray-400"
-          >
-            Добавить снимок
-          </Link>
+          <div className="mt-5">
+            <ProfileUploadButton />
+          </div>
         </div>
       ) : (
         <section className="mt-6 grid grid-cols-2 gap-px border border-gray-800 bg-[#0d0e11] lg:grid-cols-3">
