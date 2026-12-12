@@ -139,9 +139,34 @@ export function PhotoViewer({
   const photo = photos[index]
   const [direction, setDirection] = useState<1 | -1>(1)
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({})
+  const [ratio, setRatio] = useState(4 / 3)
   const liked = !!likedIds[photo.id]
   const touchStartX = useRef<number | null>(null)
   const isOwn = currentUser !== null && photo.author === currentUser
+
+  // Узнаём пропорции снимка, чтобы рамка под них и подстраивалась
+  useEffect(() => {
+    setRatio(4 / 3)
+    if (!photo.imageUrl) return
+    let cancelled = false
+    const img = new Image()
+    img.onload = () => {
+      if (!cancelled && img.naturalWidth && img.naturalHeight) {
+        setRatio(img.naturalWidth / img.naturalHeight)
+      }
+    }
+    img.src = photo.imageUrl
+    return () => {
+      cancelled = true
+    }
+  }, [photo.imageUrl])
+
+  // Переменные для CSS: пропорция и высота кадра на компьютере.
+  // Высота не больше 80vh, а ширина кадра + панель не больше 80vw.
+  const viewerVars = {
+    '--r': String(ratio),
+    '--h': `min(80vh, calc((80vw - 380px) / ${ratio}))`,
+  } as React.CSSProperties
 
   const step = (s: 1 | -1) => {
     setDirection(s)
@@ -219,26 +244,28 @@ export function PhotoViewer({
   return (
     <div
       onClick={onClose}
-      className="zoom-in fixed inset-0 z-50 flex items-center justify-center bg-black/85"
+      className="zoom-in fixed inset-0 z-50 flex items-center justify-center bg-black/85 md:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-[80vh] md:w-[80vw] md:flex-row md:overflow-hidden md:border md:border-gray-800"
+        style={viewerVars}
+        className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-auto md:w-auto md:max-w-[96vw] md:flex-row md:overflow-hidden md:border md:border-gray-800"
       >
         {/* Полоса сверху только на телефоне: сдвигает кадр вниз */}
         <div className="h-[max(env(safe-area-inset-top),2.5rem)] w-full shrink-0 bg-black md:hidden" />
 
+        {/* На компьютере кнопку закрытия переносим на кадр слева, чтобы она не мешала панели автора */}
         <button
           onClick={onClose}
           aria-label="Закрыть"
-          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center border border-gray-700 bg-black/70 text-lg text-white hover:border-gray-500"
+          className="absolute right-3 top-3 z-10 flex h-9 w-9 items-center justify-center border border-gray-700 bg-black/70 text-lg text-white hover:border-gray-500 md:left-3 md:right-auto"
         >
           ×
         </button>
 
-        {/* Кадр: на телефоне сверху, на компьютере слева */}
+        {/* Кадр: на телефоне по ширине с пропорциями снимка, на компьютере по высоте */}
         <div
-          className="relative shrink-0 overflow-hidden md:flex md:flex-1 md:items-center md:justify-center md:bg-black"
+          className="relative shrink-0 overflow-hidden aspect-[var(--r)] w-full md:aspect-auto md:h-[var(--h)] md:w-[calc(var(--h)*var(--r))]"
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0].clientX
           }}
@@ -251,9 +278,7 @@ export function PhotoViewer({
         >
           <div
             key={photo.id}
-            className={`aspect-[4/3] w-full md:aspect-auto md:h-full ${
-              direction > 0 ? 'slide-from-right' : 'slide-from-left'
-            }`}
+            className={`h-full w-full ${direction > 0 ? 'slide-from-right' : 'slide-from-left'}`}
             style={photoViewerStyle(photo)}
           />
           <button
@@ -273,9 +298,9 @@ export function PhotoViewer({
         {/*
           Блок информации. На телефоне он «растворяется» (contents), и его части
           становятся элементами общей колонки, которые расставляются через order.
-          На компьютере это обычная правая панель.
+          На компьютере это правая панель высотой с кадр.
         */}
-        <div className="contents md:flex md:w-[380px] md:shrink-0 md:flex-col md:gap-5 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#16171b] md:p-6">
+        <div className="contents md:flex md:h-[var(--h)] md:w-[380px] md:shrink-0 md:flex-col md:gap-5 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#16171b] md:p-6">
           <div className="order-2 shrink-0 md:hidden">{actionBar('px-4 pt-4')}</div>
 
           <div className="order-3 shrink-0 px-4 pt-4 md:order-none md:px-0 md:pt-0">

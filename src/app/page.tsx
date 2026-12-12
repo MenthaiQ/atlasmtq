@@ -2,14 +2,23 @@ import { Suspense } from 'react'
 import HomeSections from '@/components/HomeSections'
 import UploadButton from '@/components/UploadButton'
 import VerifiedToast from '@/components/VerifiedToast'
+import { getSession } from '@/lib/session'
+import { prisma } from '@/lib/db'
 import { getPhotos } from '@/lib/photos'
 import { mockPhotos } from '@/lib/mock-photos'
 
-// Снимки из базы; пока база пуста, показываем моки
+// Снимки из базы; пока база пуста, показываем моки.
+// Ник текущего пользователя нужен, чтобы у своих снимков были меню «...».
 async function Feed() {
+  const session = await getSession()
+  const me = session.userId
+    ? await prisma.user.findUnique({ where: { id: session.userId }, select: { nickname: true } })
+    : null
+
   const dbPhotos = await getPhotos()
   const photos = dbPhotos.length > 0 ? dbPhotos : mockPhotos
-  return <HomeSections photos={photos} />
+
+  return <HomeSections photos={photos} currentUser={me?.nickname ?? null} />
 }
 
 export default function Home() {
