@@ -6,6 +6,7 @@ import PhotoFeed, { type FeedPhoto } from '@/components/PhotoFeed'
 import NearTab from '@/components/NearTab'
 import { useNow } from '@/lib/time'
 import { todayScore } from '@/lib/ranking'
+import type { Photo } from '@/lib/mock-photos'
 
 // Карта работает только в браузере, поэтому подключаем её без серверного рендеринга
 const MapView = dynamic(() => import('@/components/MapView'), {
@@ -25,6 +26,10 @@ const tabs = [
 type TabId = (typeof tabs)[number]['id']
 
 const filterTags = ['панельки', 'деревни', 'старые сооружения', 'пейзаж', 'другое']
+// Для расчёта «Сегодня» дополняем снимок полями, которых пока нет в базе.
+// Значения моков остаются, потому что они идут после заглушек.
+const withStats = (p: FeedPhoto): Photo =>
+  ({ views: 0, saves: 0, lat: 0, lng: 0, ...p } as unknown as Photo)
 
 export default function FeedTabs({ photos }: { photos: FeedPhoto[] }) {
   const [tab, setTab] = useState<TabId>('all')
@@ -42,7 +47,7 @@ export default function FeedTabs({ photos }: { photos: FeedPhoto[] }) {
     list.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
   }
   if (tab === 'today' && now !== null) {
-    list.sort((a, b) => todayScore(b, now) - todayScore(a, now))
+    list.sort((a, b) => todayScore(withStats(b), now) - todayScore(withStats(a), now))
   }
   if (selectedTags.length > 0) {
     list = list.filter((p) => p.tags.some((t) => selectedTags.includes(t)))
