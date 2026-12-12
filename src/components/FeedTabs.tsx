@@ -4,9 +4,9 @@ import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import PhotoFeed, { type FeedPhoto } from '@/components/PhotoFeed'
 import NearTab from '@/components/NearTab'
+import type { Photo } from '@/lib/mock-photos'
 import { useNow } from '@/lib/time'
 import { todayScore } from '@/lib/ranking'
-import type { Photo } from '@/lib/mock-photos'
 
 // Карта работает только в браузере, поэтому подключаем её без серверного рендеринга
 const MapView = dynamic(() => import('@/components/MapView'), {
@@ -26,12 +26,18 @@ const tabs = [
 type TabId = (typeof tabs)[number]['id']
 
 const filterTags = ['панельки', 'деревни', 'старые сооружения', 'пейзаж', 'другое']
-// Для расчёта «Сегодня» дополняем снимок полями, которых пока нет в базе.
-// Значения моков остаются, потому что они идут после заглушек.
+
+// Для расчёта «Сегодня» дополняем снимок полями, которых пока нет в базе
 const withStats = (p: FeedPhoto): Photo =>
   ({ views: 0, saves: 0, lat: 0, lng: 0, ...p } as unknown as Photo)
 
-export default function FeedTabs({ photos }: { photos: FeedPhoto[] }) {
+export default function FeedTabs({
+  photos,
+  currentUser = null,
+}: {
+  photos: FeedPhoto[]
+  currentUser?: string | null
+}) {
   const [tab, setTab] = useState<TabId>('all')
   const [selectedTags, setSelectedTags] = useState<string[]>([])
   const now = useNow()
@@ -107,7 +113,7 @@ export default function FeedTabs({ photos }: { photos: FeedPhoto[] }) {
           По этим тегам пока ничего нет.
         </p>
       ) : (
-        <PhotoFeed photos={list} />
+        <PhotoFeed photos={list} currentUser={currentUser} />
       )}
     </>
   )

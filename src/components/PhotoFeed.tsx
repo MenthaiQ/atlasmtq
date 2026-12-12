@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { relativeTime, useNow } from '@/lib/time'
+import PhotoMenu from '@/components/PhotoMenu'
 
 // Общий тип для снимков из базы и из моков
 export type FeedPhoto = {
@@ -28,51 +29,69 @@ export function photoCoverStyle(p: FeedPhoto): React.CSSProperties {
   return { background: p.background }
 }
 
-export default function PhotoFeed({ photos }: { photos: FeedPhoto[] }) {
+export default function PhotoFeed({
+  photos,
+  currentUser = null,
+}: {
+  photos: FeedPhoto[]
+  currentUser?: string | null
+}) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const now = useNow()
 
   return (
     <>
-      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-px bg-gray-800 border border-gray-800 sm:grid-cols-2 lg:grid-cols-3">
-        {photos.map((photo, index) => (
-          <button
-            key={photo.id}
-            onClick={() => setActiveIndex(index)}
-            className="group relative flex flex-col bg-[#16171b] text-left transition hover:bg-[#1c1d22]"
-          >
-            <div className="aspect-[4/3] w-full overflow-hidden">
-              <div
-                className="h-full w-full transition duration-500 group-hover:scale-[1.03]"
-                style={photoCoverStyle(photo)}
-              />
-            </div>
+      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-px sm:grid-cols-2 lg:grid-cols-3">
+        {photos.map((photo, index) => {
+          const isOwn = currentUser !== null && photo.author === currentUser
+          return (
+            <div
+              key={photo.id}
+              className="group relative flex flex-col bg-[#16171b] transition hover:bg-[#1c1d22]"
+            >
+              <button
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                className="flex flex-1 flex-col text-left"
+              >
+                <div className="aspect-[4/3] w-full overflow-hidden">
+                  <div
+                    className="h-full w-full transition duration-500 group-hover:scale-[1.03]"
+                    style={photoCoverStyle(photo)}
+                  />
+                </div>
 
-            <div className="flex flex-1 flex-col p-3 sm:p-5">
-              <span className="block truncate text-sm font-bold text-white sm:text-base">
-                {photo.title}
-              </span>
-              <span className="mt-1 hidden truncate text-xs text-gray-400 sm:block">
-                {photo.region} · @{photo.author}
-              </span>
-
-              <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
-                {photo.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="border border-gray-700 px-2 py-0.5 text-[10px] uppercase tracking-widest text-gray-500"
-                  >
-                    {tag}
+                <div className="flex flex-1 flex-col p-3 sm:p-5">
+                  <span className="block truncate text-sm font-bold text-white sm:text-base">
+                    {photo.title}
                   </span>
-                ))}
-              </div>
+                  <span className="mt-1 hidden truncate text-xs text-gray-400 sm:block">
+                    {photo.region} · @{photo.author}
+                  </span>
 
-              <span className="mt-auto hidden pt-3 text-[10px] uppercase tracking-widest text-gray-600 sm:block">
-                {relativeTime(photo.publishedAt, now)}
-              </span>
+                  <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
+                    {photo.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="border border-gray-700 px-2 py-0.5 text-[10px] uppercase tracking-widest text-gray-500"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <span className="mt-auto hidden pt-3 text-[10px] uppercase tracking-widest text-gray-600 sm:block">
+                    {relativeTime(photo.publishedAt, now)}
+                  </span>
+                </div>
+              </button>
+
+              {isOwn && (
+                <PhotoMenu photoId={photo.id} className="absolute right-2 top-2 z-10" />
+              )}
             </div>
-          </button>
-        ))}
+          )
+        })}
       </section>
 
       {activeIndex !== null && (
@@ -82,6 +101,7 @@ export default function PhotoFeed({ photos }: { photos: FeedPhoto[] }) {
           onIndexChange={setActiveIndex}
           onClose={() => setActiveIndex(null)}
           now={now}
+          currentUser={currentUser}
         />
       )}
     </>
@@ -94,18 +114,21 @@ export function PhotoViewer({
   onIndexChange,
   onClose,
   now,
+  currentUser,
 }: {
   photos: FeedPhoto[]
   index: number
   onIndexChange: (i: number) => void
   onClose: () => void
   now: number | null
+  currentUser: string | null
 }) {
   const photo = photos[index]
   const [direction, setDirection] = useState<1 | -1>(1)
   const [likedIds, setLikedIds] = useState<Record<string, boolean>>({})
   const liked = !!likedIds[photo.id]
   const touchStartX = useRef<number | null>(null)
+  const isOwn = currentUser !== null && photo.author === currentUser
 
   const step = (s: 1 | -1) => {
     setDirection(s)
@@ -166,13 +189,17 @@ export function PhotoViewer({
         <p className="truncate font-medium text-white">@{photo.author}</p>
         <p className="break-words text-sm leading-snug text-gray-400">{photo.region}</p>
       </div>
-      <button
-        disabled
-        title="Подписки появятся позже"
-        className="shrink-0 whitespace-nowrap border border-gray-700 px-3 py-1.5 text-xs uppercase tracking-widest text-gray-500"
-      >
-        Подписаться
-      </button>
+      {isOwn ? (
+        <PhotoMenu photoId={photo.id} onDeleted={onClose} className="shrink-0" />
+      ) : (
+        <button
+          disabled
+          title="Подписки появятся позже"
+          className="shrink-0 whitespace-nowrap border border-gray-700 px-3 py-1.5 text-xs uppercase tracking-widest text-gray-500"
+        >
+          Подписаться
+        </button>
+      )}
     </div>
   )
 

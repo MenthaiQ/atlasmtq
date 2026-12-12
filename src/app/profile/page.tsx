@@ -3,6 +3,7 @@ import { getSession } from '@/lib/session'
 import { prisma } from '@/lib/db'
 import { getPhotosByNickname } from '@/lib/photos'
 import ProfileUploadButton from '@/components/ProfileUploadButton'
+import PhotoFeed from '@/components/PhotoFeed'
 
 async function ProfileContent() {
   const session = await getSession()
@@ -25,7 +26,6 @@ async function ProfileContent() {
   }
 
   const allMyPhotos = await getPhotosByNickname(user.nickname)
-  const myPhotos = allMyPhotos.slice(0, 6)
   const joined = user.createdAt
     ? new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
     : '—'
@@ -69,7 +69,7 @@ async function ProfileContent() {
 
       <h2 className="mt-14 text-xs uppercase tracking-[0.3em] text-gray-400">Мои снимки</h2>
 
-      {myPhotos.length === 0 ? (
+      {allMyPhotos.length === 0 ? (
         <div className="mt-6 border border-dashed border-gray-700 bg-[#16171b] p-6 sm:p-8">
           <p className="text-base font-bold text-white">Ваш первый снимок начинается с одного кадра</p>
           <p className="mt-2 max-w-md text-sm leading-relaxed text-gray-400">
@@ -80,22 +80,7 @@ async function ProfileContent() {
           </div>
         </div>
       ) : (
-        <section className="mt-6 grid grid-cols-2 gap-px border border-gray-800 bg-[#0d0e11] lg:grid-cols-3">
-          {myPhotos.map((p) => (
-            <div key={p.id} className="flex flex-col bg-[#16171b]">
-              <div
-                className="aspect-[4/3] w-full bg-[#1b1b1b] bg-cover bg-center"
-                style={{ backgroundImage: `url(${p.imageUrl})` }}
-              />
-              <div className="p-3 sm:p-5">
-                <p className="truncate text-sm font-bold text-white">{p.title}</p>
-                <p className="mt-1 truncate text-xs text-gray-400">
-                  {p.region} · @{p.author}
-                </p>
-              </div>
-            </div>
-          ))}
-        </section>
+        <PhotoFeed photos={allMyPhotos} currentUser={user.nickname} />
       )}
     </>
   )
