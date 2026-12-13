@@ -62,7 +62,14 @@ async function ProfileContent() {
               <span className="ml-2 text-base text-gray-200">{c.value}</span>
             </div>
           ))}
-          <span className="text-xs uppercase tracking-widest text-gray-500">Редактирование скоро</span>
+          <button
+            type="button"
+            disabled
+            title="Редактирование профиля появится в ближайших обновлениях"
+            className="border border-gray-700 px-3 py-1.5 text-[11px] uppercase tracking-widest text-gray-400 disabled:cursor-not-allowed"
+          >
+            Редактировать
+          </button>
         </div>
       </div>
 
