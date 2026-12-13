@@ -100,7 +100,7 @@ export default function PhotoFeed({
               </button>
 
               {isOwn && (
-                <PhotoMenu photoId={photo.id} className="absolute right-2 top-2 z-10" />
+              <PhotoMenu photoId={photo.id} className="absolute right-3 top-3 z-10" />
               )}
             </div>
           )

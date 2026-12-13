@@ -30,53 +30,62 @@ async function ProfileContent() {
     ? new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
     : null
 
+  // Подписки пока не работают: модели Follow в базе нет, поэтому значения заглушки
+  const counters = [
+    { label: 'Снимков', value: allMyPhotos.length },
+    { label: 'Лайков', value: 0 },
+    { label: 'Подписки', value: 0 },
+    { label: 'Подписчики', value: 0 },
+  ]
+
   return (
     <>
-      <p className="mt-16 text-[10px] uppercase tracking-[0.3em] text-gray-600">Профиль</p>
-
-      {/* Шапка: аватар и ник слева, тихие метаданные справа. Без рамки, только тонкая линия снизу */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-b border-gray-800/60 pb-8">
+      {/* Шапка профиля: аватар и данные рядом со счётчиками, без разрыва между ними */}
+      <div className="mt-16 flex flex-wrap items-center gap-x-10 gap-y-6">
         <div className="flex min-w-0 items-center gap-4">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-sm font-medium text-gray-200">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-base font-medium text-gray-200">
             {user.nickname.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-gray-100">@{user.nickname}</p>
-            <p className="mt-0.5 truncate text-xs text-gray-500">
+            <p className="truncate text-base font-medium text-gray-100">@{user.nickname}</p>
+            <p className="mt-0.5 truncate text-sm text-gray-500">
               {user.region ?? 'Регион не указан'}
               {joined && <span className="text-gray-600"> · с {joined}</span>}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-6 text-[11px] text-gray-500">
-          <p>
-            Снимков <span className="ml-1 text-gray-300">{allMyPhotos.length}</span>
-          </p>
-          <p>
-            Лайков <span className="ml-1 text-gray-300">0</span>
-          </p>
-          <p className="text-[10px] uppercase tracking-widest text-gray-700">Редактирование скоро</p>
+        <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
+          {counters.map((c) => (
+            <div key={c.label} className="text-sm text-gray-500">
+              {c.label}
+              <span className="ml-2 text-base text-gray-200">{c.value}</span>
+            </div>
+          ))}
+          <span className="text-xs uppercase tracking-widest text-gray-500">Редактирование скоро</span>
         </div>
       </div>
 
-      <h2 className="mt-14 text-[10px] uppercase tracking-[0.3em] text-gray-600">Мои снимки</h2>
+      {/* Разделитель между профилем и снимками: линия на всю ширину контента, а не одинокая полоска */}
+      <section className="mt-14 border-t border-gray-800/70 pt-10">
+        <h2 className="text-[11px] uppercase tracking-[0.3em] text-gray-500">Мои снимки</h2>
 
-      {allMyPhotos.length === 0 ? (
-        <div className="mt-8 max-w-md">
-          <p className="text-sm text-gray-300">Пока здесь ничего нет</p>
-          <p className="mt-2 text-sm leading-relaxed text-gray-500">
-            Загрузите фото места, которое вас тронуло: панельку, деревню или пустырь за гаражами.
-          </p>
-          <div className="mt-6">
-            <ProfileUploadButton />
+        {allMyPhotos.length === 0 ? (
+          <div className="mt-8 max-w-md">
+            <p className="text-sm text-gray-300">Пока здесь ничего нет</p>
+            <p className="mt-2 text-sm leading-relaxed text-gray-500">
+              Загрузите фото места, которое вас тронуло: панельку, деревню или пустырь за гаражами.
+            </p>
+            <div className="mt-6">
+              <ProfileUploadButton />
+            </div>
           </div>
-        </div>
-      ) : (
-        <div className="mt-8">
-          <PhotoFeed photos={allMyPhotos} currentUser={user.nickname} />
-        </div>
-      )}
+        ) : (
+          <div className="mt-8">
+            <PhotoFeed photos={allMyPhotos} currentUser={user.nickname} />
+          </div>
+        )}
+      </section>
     </>
   )
 }
