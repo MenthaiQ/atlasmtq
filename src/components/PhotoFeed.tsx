@@ -55,56 +55,45 @@ export default function PhotoFeed({
   return (
     <>
       <section className="mx-auto mt-6 grid max-w-6xl grid-cols-3 gap-px sm:grid-cols-2 lg:grid-cols-3">
-        {photos.map((photo, index) => {
-          const isOwn = currentUser !== null && photo.author === currentUser
-          return (
-            <div
-              key={photo.id}
-              className="group relative flex flex-col bg-[#16171b] transition hover:bg-[#1c1d22]"
-            >
-              <button
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                className="flex flex-1 flex-col text-left"
-              >
-                <div className="aspect-[4/3] w-full overflow-hidden">
-                  <div
-                    className="h-full w-full transition duration-500 group-hover:scale-[1.03]"
-                    style={photoCoverStyle(photo)}
-                  />
-                </div>
-
-                <div className="flex flex-1 flex-col p-3 sm:p-5">
-                  <span className="block truncate text-sm font-bold text-white sm:text-base">
-                    {photo.title}
-                  </span>
-                  <span className="mt-1 hidden truncate text-xs text-gray-400 sm:block">
-                    {photo.region} · @{photo.author}
-                  </span>
-
-                  <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
-                    {photo.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="border border-gray-700 px-2 py-0.5 text-[10px] uppercase tracking-widest text-gray-500"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <span className="mt-auto hidden pt-3 text-[10px] uppercase tracking-widest text-gray-600 sm:block">
-                    {relativeTime(photo.publishedAt, now)}
-                  </span>
-                </div>
-              </button>
-
-            {isOwn && (
-              <PhotoMenu photoId={photo.id} className="absolute right-1.5 top-1.5 z-10 sm:right-3 sm:top-3" />
-            )}
+        {photos.map((photo, index) => (
+          <button
+            key={photo.id}
+            type="button"
+            onClick={() => setActiveIndex(index)}
+            className="group relative flex flex-col bg-[#16171b] text-left transition hover:bg-[#1c1d22]"
+          >
+            <div className="aspect-[4/3] w-full overflow-hidden">
+              <div
+                className="h-full w-full transition duration-500 group-hover:scale-[1.03]"
+                style={photoCoverStyle(photo)}
+              />
             </div>
-          )
-        })}
+
+            <div className="flex flex-1 flex-col p-2 sm:p-5">
+              <span className="block truncate text-xs font-bold text-white sm:text-base">
+                {photo.title}
+              </span>
+              <span className="mt-1 hidden truncate text-xs text-gray-400 sm:block">
+                {photo.region} · @{photo.author}
+              </span>
+
+              <div className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
+                {photo.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="border border-gray-700 px-2 py-0.5 text-[10px] uppercase tracking-widest text-gray-500"
+                  >
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              <span className="mt-auto hidden pt-3 text-[10px] uppercase tracking-widest text-gray-600 sm:block">
+                {relativeTime(photo.publishedAt, now)}
+              </span>
+            </div>
+          </button>
+        ))}
       </section>
 
       {activeIndex !== null && (
@@ -143,12 +132,12 @@ export function PhotoViewer({
   const liked = !!likedIds[photo.id]
   const touchStartX = useRef<number | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
-
-// При смене фото окно прокручивается наверх, чтобы не оставаться на комментариях
-useEffect(() => {
-  scrollRef.current?.scrollTo({ top: 0 })
-}, [photo.id])
   const isOwn = currentUser !== null && photo.author === currentUser
+
+  // При смене фото окно прокручивается наверх, чтобы не оставаться на комментариях
+  useEffect(() => {
+    scrollRef.current?.scrollTo({ top: 0 })
+  }, [photo.id])
 
   // Узнаём пропорции снимка, чтобы рамка под них и подстраивалась
   useEffect(() => {
@@ -167,8 +156,6 @@ useEffect(() => {
     }
   }, [photo.imageUrl])
 
-  // Переменные для CSS: пропорция и высота кадра на компьютере.
-  // Высота не больше 80vh, а ширина кадра + панель не больше 80vw.
   const viewerVars = {
     '--r': String(ratio),
     '--h': `min(80vh, calc((80vw - 380px) / ${ratio}))`,
@@ -258,10 +245,8 @@ useEffect(() => {
         style={viewerVars}
         className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-auto md:w-auto md:max-w-[96vw] md:flex-row md:overflow-hidden md:border md:border-gray-800"
       >
-        {/* Полоса сверху только на телефоне: сдвигает кадр вниз */}
         <div className="h-[max(env(safe-area-inset-top),2.5rem)] w-full shrink-0 bg-black md:hidden" />
 
-        {/* На компьютере кнопку закрытия переносим на кадр слева, чтобы она не мешала панели автора */}
         <button
           onClick={onClose}
           aria-label="Закрыть"
@@ -270,7 +255,6 @@ useEffect(() => {
           ×
         </button>
 
-        {/* Кадр: на телефоне по ширине с пропорциями снимка, на компьютере по высоте */}
         <div
           className="relative shrink-0 overflow-hidden aspect-[var(--r)] w-full md:aspect-auto md:h-[var(--h)] md:w-[calc(var(--h)*var(--r))]"
           onTouchStart={(e) => {
@@ -302,11 +286,6 @@ useEffect(() => {
           </button>
         </div>
 
-        {/*
-          Блок информации. На телефоне он «растворяется» (contents), и его части
-          становятся элементами общей колонки, которые расставляются через order.
-          На компьютере это правая панель высотой с кадр.
-        */}
         <div className="contents md:flex md:h-[var(--h)] md:w-[380px] md:shrink-0 md:flex-col md:gap-5 md:overflow-y-auto md:border-l md:border-gray-800 md:bg-[#16171b] md:p-6">
           <div className="order-2 shrink-0 md:hidden">{actionBar('px-4 pt-4')}</div>
 
