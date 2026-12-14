@@ -18,7 +18,9 @@ export default function PhotoMenu({
   const [error, setError] = useState('')
   const ref = useRef<HTMLDivElement>(null)
 
-  // Закрываем меню по клику в любом месте за его пределами
+  // Если снаружи передан absolute, обёртка уже позиционирована и relative добавлять нельзя
+  const positioned = className.includes('absolute') ? '' : 'relative'
+
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
@@ -44,12 +46,12 @@ export default function PhotoMenu({
   }
 
   return (
-    <div ref={ref} className={`relative ${className}`} onClick={(e) => e.stopPropagation()}>
+    <div ref={ref} className={`${positioned} ${className}`} onClick={(e) => e.stopPropagation()}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Действия со снимком"
-        className="flex h-9 w-9 items-center justify-center border border-gray-700 bg-black/70 text-sm tracking-widest text-white hover:border-gray-500"
+        className="flex h-8 w-8 items-center justify-center border border-gray-700 bg-black/70 text-sm tracking-widest text-white hover:border-gray-500 sm:h-9 sm:w-9"
       >
         ...
       </button>

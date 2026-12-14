@@ -54,7 +54,7 @@ export default function PhotoFeed({
 
   return (
     <>
-      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-2 gap-px sm:grid-cols-2 lg:grid-cols-3">
+      <section className="mx-auto mt-6 grid max-w-6xl grid-cols-3 gap-px sm:grid-cols-2 lg:grid-cols-3">
         {photos.map((photo, index) => {
           const isOwn = currentUser !== null && photo.author === currentUser
           return (
@@ -100,7 +100,7 @@ export default function PhotoFeed({
               </button>
 
               {isOwn && (
-              <PhotoMenu photoId={photo.id} className="absolute right-3 top-3 z-10" />
+              <PhotoMenu photoId={photo.id} className="absolute right-1.5 top-1.5 z-10 sm:right-3 sm:top-3" />
               )}
             </div>
           )
