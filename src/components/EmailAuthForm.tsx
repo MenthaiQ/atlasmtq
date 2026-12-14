@@ -115,6 +115,11 @@ export default function EmailAuthForm({
           </button>
         ))}
       </div>
+      {mode === 'register' && (
+  <p className="mb-4 text-sm text-gray-400">
+    Имя необязательно: на карте и в ленте показываются никнейм и регион.
+  </p>
+)}
 
       {resetDone && mode === 'login' && (
         <p className="mb-4 rounded-lg bg-[#1b2a1b] px-4 py-3 text-sm text-green-200">

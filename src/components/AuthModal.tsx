@@ -66,9 +66,6 @@ export function AuthModalProvider({ children }: { children: ReactNode }) {
 
               <p className="text-xs uppercase tracking-[0.3em] text-gray-500">Атлас русской тоски</p>
               <h2 className="mt-3 text-2xl font-bold text-white">Войти</h2>
-              <p className="mt-2 text-sm text-gray-400">
-                Имя необязательно: на карте и в ленте показываются никнейм и регион.
-              </p>
 
               <div className="mt-6">
                 <EmailAuthForm onSuccess={() => setIsOpen(false)} />
