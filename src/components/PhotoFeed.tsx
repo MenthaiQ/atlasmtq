@@ -99,9 +99,9 @@ export default function PhotoFeed({
                 </div>
               </button>
 
-              {isOwn && (
+            {isOwn && (
               <PhotoMenu photoId={photo.id} className="absolute right-1.5 top-1.5 z-10 sm:right-3 sm:top-3" />
-              )}
+            )}
             </div>
           )
         })}
@@ -142,6 +142,12 @@ export function PhotoViewer({
   const [ratio, setRatio] = useState(4 / 3)
   const liked = !!likedIds[photo.id]
   const touchStartX = useRef<number | null>(null)
+  const scrollRef = useRef<HTMLDivElement>(null)
+
+// При смене фото окно прокручивается наверх, чтобы не оставаться на комментариях
+useEffect(() => {
+  scrollRef.current?.scrollTo({ top: 0 })
+}, [photo.id])
   const isOwn = currentUser !== null && photo.author === currentUser
 
   // Узнаём пропорции снимка, чтобы рамка под них и подстраивалась
@@ -247,6 +253,7 @@ export function PhotoViewer({
       className="zoom-in fixed inset-0 z-50 flex items-center justify-center bg-black/85 md:p-6"
     >
       <div
+        ref={scrollRef}
         onClick={(e) => e.stopPropagation()}
         style={viewerVars}
         className="relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-black md:h-auto md:w-auto md:max-w-[96vw] md:flex-row md:overflow-hidden md:border md:border-gray-800"
