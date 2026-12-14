@@ -32,61 +32,64 @@ async function ProfileContent() {
 
   // Подписки пока не работают: модели Follow в базе нет, поэтому значения заглушки
   const counters = [
-    { label: 'Снимков', value: allMyPhotos.length },
-    { label: 'Лайков', value: 0 },
-    { label: 'Подписки', value: 0 },
-    { label: 'Подписчики', value: 0 },
+    { label: 'снимков', value: allMyPhotos.length },
+    { label: 'лайков', value: 0 },
+    { label: 'подписки', value: 0 },
+    { label: 'подписчики', value: 0 },
   ]
+
+  const editButton = (
+    <button
+      type="button"
+      disabled
+      aria-label="Редактировать профиль"
+      title="Редактирование появится в ближайших обновлениях"
+      className="flex h-10 min-w-10 shrink-0 items-center justify-center px-3 text-[11px] uppercase tracking-widest text-gray-500 disabled:cursor-not-allowed sm:h-auto sm:px-0 sm:py-1.5 sm:underline sm:decoration-gray-700 sm:underline-offset-4"
+    >
+      <span className="hidden sm:inline">Редактировать</span>
+      <span className="text-base sm:hidden">✎</span>
+    </button>
+  )
 
   return (
     <>
-      <div className="mt-12 flex flex-col gap-8 sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:gap-12">
-        {/* Левая группа: аватар, ник, о себе */}
-        <div className="flex min-w-0 max-w-md items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-base font-medium text-gray-200">
+      {/* Верхняя строка: никнейм слева, редактирование справа. На компьютере правый блок — метрики */}
+      <div className="mt-10 flex items-start justify-between gap-4 sm:mt-16 sm:items-center">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-sm font-medium text-gray-200 sm:h-12 sm:w-12 sm:text-base">
             {user.nickname.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
             <p className="truncate text-base font-medium text-gray-100">@{user.nickname}</p>
-            <p className="mt-0.5 truncate text-sm text-gray-500">
+            <p className="mt-0.5 truncate text-xs text-gray-500 sm:text-sm">
               {user.region ?? 'Регион не указан'}
               {joined && <span className="text-gray-600"> · с {joined}</span>}
             </p>
-            {/* Заглушка «о себе», поле user.about подключим при редактировании профиля */}
-            <p className="mt-2 text-sm leading-relaxed text-gray-400">Коротко о себе появится здесь.</p>
           </div>
         </div>
+        <div className="hidden sm:block">{editButton}</div>
+        <div className="sm:hidden">{editButton}</div>
+      </div>
 
-        {/*
-          Плашка метрик. Тонкие линии между ячейками делает gap-px поверх фона.
-          Телефон: сетка 2×2, «Редактировать» на всю ширину снизу.
-          Компьютер: одна строка из пяти ячеек.
-        */}
-        <div className="grid w-full grid-cols-2 gap-px border border-gray-800/70 bg-gray-800/70 sm:w-auto sm:flex sm:items-stretch">
-          {counters.map((c) => (
-            <div
-              key={c.label}
-              className="flex flex-col items-start gap-1 bg-[#0d0e11] px-4 py-3 sm:px-5"
-            >
-              <span className="text-lg font-medium text-gray-100">{c.value}</span>
-              <span className="text-[11px] uppercase tracking-widest text-gray-500">{c.label}</span>
-            </div>
-          ))}
-          <div className="col-span-2 flex items-center justify-center bg-[#0d0e11] px-4 py-3 sm:col-span-1 sm:px-5">
-            <button
-              type="button"
-              disabled
-              title="Редактирование профиля появится в ближайших обновлениях"
-              className="text-[11px] uppercase tracking-widest text-gray-500 underline decoration-gray-700 underline-offset-4 disabled:cursor-not-allowed"
-            >
-              Редактировать
-            </button>
+      {/* «О себе» отдельной строкой под аватаром и метаданными */}
+      <p className="mt-4 max-w-md break-words text-sm leading-relaxed text-gray-400">
+        Коротко о себе появится здесь.
+      </p>
+
+      {/* Метрики: 2×2 на телефоне, одна строка на компьютере */}
+      <div className="mt-6 grid w-full grid-cols-2 gap-px border border-gray-800/70 bg-gray-800/70 sm:mt-8 sm:inline-grid sm:w-auto sm:grid-cols-4">
+        {counters.map((c) => (
+          <div key={c.label} className="flex flex-col items-start gap-0.5 bg-[#0d0e11] px-3 py-2 sm:gap-1 sm:px-5 sm:py-3">
+            <span className="text-sm font-medium text-gray-100 sm:text-lg">{c.value}</span>
+            <span className="text-[10px] uppercase tracking-widest text-gray-400 sm:text-[11px] sm:text-gray-500">
+              {c.label}
+            </span>
           </div>
-        </div>
+        ))}
       </div>
 
       {/* Разделитель между профилем и снимками */}
-      <section className="mt-12 border-t border-gray-800/70 pt-10 sm:mt-14">
+      <section className="mt-10 border-t border-gray-800/70 pt-8 sm:mt-14 sm:pt-10">
         <h2 className="text-[11px] uppercase tracking-[0.3em] text-gray-500">Мои снимки</h2>
 
         {allMyPhotos.length === 0 ? (
@@ -100,7 +103,7 @@ async function ProfileContent() {
             </div>
           </div>
         ) : (
-          <div className="mt-8">
+          <div className="mt-6 sm:mt-8">
             <PhotoFeed photos={allMyPhotos} currentUser={user.nickname} />
           </div>
         )}
@@ -111,7 +114,7 @@ async function ProfileContent() {
 
 export default function ProfilePage() {
   return (
-    <main className="min-h-screen px-4 pb-24 text-gray-200 sm:px-6">
+    <main className="min-h-screen overflow-x-hidden px-4 pb-24 text-gray-200 sm:px-6">
       <div className="mx-auto w-full max-w-6xl">
         <Suspense fallback={null}>
           <ProfileContent />
