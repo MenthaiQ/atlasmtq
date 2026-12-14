@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getSession } from '@/lib/session'
 import { prisma } from '@/lib/db'
+import LoginButton from '@/components/LoginButton'
 
 export default async function UserArea() {
   const session = await getSession()
@@ -9,11 +10,7 @@ export default async function UserArea() {
     : null
 
   if (!user) {
-    return (
-      <Link href="/login" className="border border-gray-600 px-3 py-1.5 text-white hover:border-gray-400">
-        Войти
-      </Link>
-    )
+    return <LoginButton />
   }
 
   return (

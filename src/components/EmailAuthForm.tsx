@@ -45,7 +45,13 @@ function PasswordInput({
   )
 }
 
-export default function EmailAuthForm({ resetDone = false }: { resetDone?: boolean }) {
+export default function EmailAuthForm({
+  resetDone = false,
+  onSuccess,
+}: {
+  resetDone?: boolean
+  onSuccess?: () => void
+}) {
   const router = useRouter()
   const [mode, setMode] = useState<'login' | 'register'>('login')
   const [form, setForm] = useState({
@@ -88,6 +94,7 @@ export default function EmailAuthForm({ resetDone = false }: { resetDone?: boole
       setInfo(`Аккаунт создан. Письмо с подтверждением отправлено на ${form.email}. Проверьте папку «Спам».`)
       return
     }
+    onSuccess?.()
     router.replace('/')
     router.refresh()
   }
