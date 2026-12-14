@@ -5,30 +5,37 @@ import { usePathname } from 'next/navigation'
 
 export default function SiteHeader({ userArea }: { userArea: React.ReactNode }) {
   const pathname = usePathname()
-const links = [
+  const links = [
     { href: '/', label: 'Лента', match: '/' },
     { href: '/map', label: 'Карта', match: '/map' },
     { href: '/about', label: 'О проекте', match: '/about' },
     { href: '/rules', label: 'Правила', match: '/rules' },
-]
+  ]
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-800 bg-[#0d0e11]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:py-4">
-        <Link href="/" className="text-sm font-bold uppercase tracking-widest text-white">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-800 bg-[#0d0e11]/95 backdrop-blur">
+      {/*
+        Телефон: строка 1 — логотип и вход, строка 2 — меню, которое переносится по словам.
+        Компьютер: всё в одну строку.
+      */}
+      <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:flex-nowrap sm:py-4">
+        <Link
+          href="/"
+          className="min-w-0 truncate text-[11px] font-bold uppercase tracking-wider text-white sm:text-sm sm:tracking-widest"
+        >
           ● Атлас русской тоски
         </Link>
 
-        <div className="order-1 ml-auto shrink-0 text-xs uppercase tracking-widest sm:order-3">
+        <div className="order-2 ml-auto shrink-0 text-[10px] uppercase tracking-widest sm:order-3 sm:text-xs">
           {userArea}
         </div>
 
-        <nav className="order-2 -mx-4 flex w-full items-center gap-4 overflow-x-auto whitespace-nowrap px-4 text-xs uppercase tracking-widest text-gray-400 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:order-2 sm:mx-0 sm:w-auto sm:gap-5 sm:px-0">
+        <nav className="order-last flex w-full flex-wrap items-center gap-x-4 gap-y-2 text-[10px] uppercase tracking-widest text-gray-400 sm:order-none sm:w-auto sm:gap-5 sm:text-xs">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className={`shrink-0 hover:text-white ${pathname === l.match ? 'text-white' : ''}`}
+              className={`hover:text-white ${pathname === l.match ? 'text-white' : ''}`}
             >
               {l.label}
             </Link>

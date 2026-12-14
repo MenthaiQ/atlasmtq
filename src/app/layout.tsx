@@ -45,7 +45,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body className={`${geistSans.variable} ${geistMono.variable} bg-[#0d0e11] text-gray-200 antialiased`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} overflow-x-hidden bg-[#0d0e11] text-gray-200 antialiased`}>
         <ServiceWorkerRegister />
         <Suspense fallback={null}>
           <SiteHeader

@@ -40,8 +40,8 @@ async function ProfileContent() {
 
   return (
     <>
-      {/* Шапка: левая группа (аватар, ник, о себе) и правая (плашка метрик) у одного центра */}
-      <div className="mt-16 flex flex-wrap items-center justify-between gap-x-12 gap-y-8">
+      <div className="mt-12 flex flex-col gap-8 sm:mt-16 sm:flex-row sm:items-center sm:justify-between sm:gap-12">
+        {/* Левая группа: аватар, ник, о себе */}
         <div className="flex min-w-0 max-w-md items-center gap-4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-base font-medium text-gray-200">
             {user.nickname.charAt(0).toUpperCase()}
@@ -52,25 +52,27 @@ async function ProfileContent() {
               {user.region ?? 'Регион не указан'}
               {joined && <span className="text-gray-600"> · с {joined}</span>}
             </p>
-            {/* Строка «о себе»: заглушка, поле user.about подключим при редактировании профиля */}
-            <p className="mt-2 text-sm leading-relaxed text-gray-400">
-              Коротко о себе появится здесь.
-            </p>
+            {/* Заглушка «о себе», поле user.about подключим при редактировании профиля */}
+            <p className="mt-2 text-sm leading-relaxed text-gray-400">Коротко о себе появится здесь.</p>
           </div>
         </div>
 
-        {/* Плашка метрик: тонкая рамка в цвет разделителей, колонки делит тонкая линия */}
-        <div className="flex items-stretch border border-gray-800/70">
-          {counters.map((c, i) => (
+        {/*
+          Плашка метрик. Тонкие линии между ячейками делает gap-px поверх фона.
+          Телефон: сетка 2×2, «Редактировать» на всю ширину снизу.
+          Компьютер: одна строка из пяти ячеек.
+        */}
+        <div className="grid w-full grid-cols-2 gap-px border border-gray-800/70 bg-gray-800/70 sm:w-auto sm:flex sm:items-stretch">
+          {counters.map((c) => (
             <div
               key={c.label}
-              className={`flex flex-col items-start gap-1 px-5 py-3 ${i > 0 ? 'border-l border-gray-800/70' : ''}`}
+              className="flex flex-col items-start gap-1 bg-[#0d0e11] px-4 py-3 sm:px-5"
             >
               <span className="text-lg font-medium text-gray-100">{c.value}</span>
               <span className="text-[11px] uppercase tracking-widest text-gray-500">{c.label}</span>
             </div>
           ))}
-          <div className="flex items-center border-l border-gray-800/70 px-5">
+          <div className="col-span-2 flex items-center justify-center bg-[#0d0e11] px-4 py-3 sm:col-span-1 sm:px-5">
             <button
               type="button"
               disabled
@@ -84,7 +86,7 @@ async function ProfileContent() {
       </div>
 
       {/* Разделитель между профилем и снимками */}
-      <section className="mt-14 border-t border-gray-800/70 pt-10">
+      <section className="mt-12 border-t border-gray-800/70 pt-10 sm:mt-14">
         <h2 className="text-[11px] uppercase tracking-[0.3em] text-gray-500">Мои снимки</h2>
 
         {allMyPhotos.length === 0 ? (
@@ -109,8 +111,8 @@ async function ProfileContent() {
 
 export default function ProfilePage() {
   return (
-    <main className="min-h-screen px-6 pb-24 text-gray-200">
-      <div className="mx-auto max-w-6xl">
+    <main className="min-h-screen px-4 pb-24 text-gray-200 sm:px-6">
+      <div className="mx-auto w-full max-w-6xl">
         <Suspense fallback={null}>
           <ProfileContent />
         </Suspense>
