@@ -53,10 +53,10 @@ async function ProfileContent() {
 
   return (
     <>
-      {/* Верхняя строка: никнейм слева, редактирование справа. На компьютере правый блок — метрики */}
-      <div className="mt-10 flex items-start justify-between gap-4 sm:mt-16 sm:items-center">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-sm font-medium text-gray-200 sm:h-12 sm:w-12 sm:text-base">
+      {/* Шапка: на телефоне аватар + метаданные, справа редактирование; на компьютере всё в одну линию */}
+      <div className="mt-10 flex items-start justify-between gap-4 sm:mt-16 sm:items-center sm:gap-12">
+        <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-base font-medium text-gray-200">
             {user.nickname.charAt(0).toUpperCase()}
           </div>
           <div className="min-w-0">
@@ -67,33 +67,43 @@ async function ProfileContent() {
             </p>
           </div>
         </div>
-        <div className="hidden sm:block">{editButton}</div>
-        <div className="sm:hidden">{editButton}</div>
+
+        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
+          {/* Метрики на компьютере: одна строка с тонкими разделителями */}
+          <div className="hidden items-stretch divide-x divide-gray-800/70 border border-gray-800/70 sm:flex">
+            {counters.map((c) => (
+              <div key={c.label} className="flex flex-col items-start gap-1 px-5 py-3">
+                <span className="text-lg font-medium text-gray-100">{c.value}</span>
+                <span className="text-[11px] uppercase tracking-widest text-gray-500">{c.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="hidden sm:block">{editButton}</div>
+          <div className="sm:hidden">{editButton}</div>
+        </div>
       </div>
 
-      {/* «О себе» отдельной строкой под аватаром и метаданными */}
-      <p className="mt-4 max-w-md break-words text-sm leading-relaxed text-gray-400">
+      {/* «О себе» отдельной строкой под метаданными */}
+      <p className="mt-3 max-w-md break-words text-sm leading-relaxed text-gray-400 sm:mt-4">
         Коротко о себе появится здесь.
       </p>
 
-      {/* Метрики: 2×2 на телефоне, одна строка на компьютере */}
-      <div className="mt-6 grid w-full grid-cols-2 gap-px border border-gray-800/70 bg-gray-800/70 sm:mt-8 sm:inline-grid sm:w-auto sm:grid-cols-4">
+      {/* Метрики на телефоне: компактная сетка 2×2 с тонкими разделителями */}
+      <div className="mt-5 grid grid-cols-4 divide-x divide-gray-800/70 border border-gray-800/70 sm:hidden">
         {counters.map((c) => (
-          <div key={c.label} className="flex flex-col items-start gap-0.5 bg-[#0d0e11] px-3 py-2 sm:gap-1 sm:px-5 sm:py-3">
-            <span className="text-sm font-medium text-gray-100 sm:text-lg">{c.value}</span>
-            <span className="text-[10px] uppercase tracking-widest text-gray-400 sm:text-[11px] sm:text-gray-500">
-              {c.label}
-            </span>
+          <div key={c.label} className="flex flex-col items-center gap-0.5 px-1 py-2">
+            <span className="text-sm font-medium text-gray-100">{c.value}</span>
+            <span className="text-[9px] uppercase tracking-wide text-gray-400">{c.label}</span>
           </div>
         ))}
       </div>
 
-      {/* Разделитель между профилем и снимками */}
-      <section className="mt-10 border-t border-gray-800/70 pt-8 sm:mt-14 sm:pt-10">
+      {/* Снимки сразу под шапкой, без лишнего зазора и повисшего разделителя */}
+      <section className="mt-8 sm:mt-12">
         <h2 className="text-[11px] uppercase tracking-[0.3em] text-gray-500">Мои снимки</h2>
 
         {allMyPhotos.length === 0 ? (
-          <div className="mt-8 max-w-md">
+          <div className="mt-6 max-w-md">
             <p className="text-sm text-gray-300">Пока здесь ничего нет</p>
             <p className="mt-2 text-sm leading-relaxed text-gray-500">
               Загрузите фото места, которое вас тронуло: панельку, деревню или пустырь за гаражами.
@@ -103,7 +113,7 @@ async function ProfileContent() {
             </div>
           </div>
         ) : (
-          <div className="mt-6 sm:mt-8">
+          <div className="mt-6">
             <PhotoFeed photos={allMyPhotos} currentUser={user.nickname} />
           </div>
         )}
