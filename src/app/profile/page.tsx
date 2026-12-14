@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db'
 import { getPhotosByNickname } from '@/lib/photos'
 import ProfileUploadButton from '@/components/ProfileUploadButton'
 import PhotoFeed from '@/components/PhotoFeed'
+import ProfileActions from '@/components/ProfileActions'
 
 async function ProfileContent() {
   const session = await getSession()
@@ -26,80 +27,49 @@ async function ProfileContent() {
   }
 
   const allMyPhotos = await getPhotosByNickname(user.nickname)
-  const joined = user.createdAt
-    ? new Date(user.createdAt).toLocaleDateString('ru-RU', { month: 'long', year: 'numeric' })
-    : null
 
-  // Подписки пока не работают: модели Follow в базе нет, поэтому значения заглушки
+  // Подписки пока не работают: модели Follow в базе нет, значения заглушки
   const counters = [
-    { label: 'снимков', value: allMyPhotos.length },
-    { label: 'лайков', value: 0 },
-    { label: 'подписки', value: 0 },
+    { label: 'публикации', value: allMyPhotos.length },
     { label: 'подписчики', value: 0 },
+    { label: 'подписки', value: 0 },
   ]
-
-  const editButton = (
-    <button
-      type="button"
-      disabled
-      aria-label="Редактировать профиль"
-      title="Редактирование появится в ближайших обновлениях"
-      className="flex h-10 min-w-10 shrink-0 items-center justify-center px-3 text-[11px] uppercase tracking-widest text-gray-500 disabled:cursor-not-allowed sm:h-auto sm:px-0 sm:py-1.5 sm:underline sm:decoration-gray-700 sm:underline-offset-4"
-    >
-      <span className="hidden sm:inline">Редактировать</span>
-      <span className="text-base sm:hidden">✎</span>
-    </button>
-  )
 
   return (
     <>
-      {/* Шапка: на телефоне аватар + метаданные, справа редактирование; на компьютере всё в одну линию */}
-      <div className="mt-10 flex items-start justify-between gap-4 sm:mt-16 sm:items-center sm:gap-12">
-        <div className="flex min-w-0 items-start gap-3 sm:items-center sm:gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-base font-medium text-gray-200">
-            {user.nickname.charAt(0).toUpperCase()}
-          </div>
-          <div className="min-w-0">
-            <p className="truncate text-base font-medium text-gray-100">@{user.nickname}</p>
-            <p className="mt-0.5 truncate text-xs text-gray-500 sm:text-sm">
-              {user.region ?? 'Регион не указан'}
-              {joined && <span className="text-gray-600"> · с {joined}</span>}
-            </p>
-          </div>
+      {/* Шапка: аватар слева, ник, регион и счётчики справа. На телефоне то же самое, но компактнее */}
+      <div className="mt-8 flex items-center gap-5 sm:mt-14 sm:gap-12">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-[#1f2026] text-2xl font-medium text-gray-200 sm:h-28 sm:w-28 sm:text-3xl">
+          {user.nickname.charAt(0).toUpperCase()}
         </div>
 
-        <div className="flex shrink-0 items-center gap-3 sm:gap-6">
-          {/* Метрики на компьютере: одна строка с тонкими разделителями */}
-          <div className="hidden items-stretch divide-x divide-gray-800/70 border border-gray-800/70 sm:flex">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-lg font-semibold text-gray-100 sm:text-xl">@{user.nickname}</p>
+          <p className="mt-0.5 truncate text-sm text-gray-400">
+            {user.region ?? 'Регион не указан'}
+          </p>
+
+          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 sm:gap-x-10">
             {counters.map((c) => (
-              <div key={c.label} className="flex flex-col items-start gap-1 px-5 py-3">
-                <span className="text-lg font-medium text-gray-100">{c.value}</span>
-                <span className="text-[11px] uppercase tracking-widest text-gray-500">{c.label}</span>
+              <div key={c.label} className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2">
+                <span className="text-sm font-semibold text-gray-100 sm:text-base">{c.value}</span>
+                <span className="text-xs text-gray-400 sm:text-sm">{c.label}</span>
               </div>
             ))}
           </div>
-          <div className="hidden sm:block">{editButton}</div>
-          <div className="sm:hidden">{editButton}</div>
         </div>
       </div>
 
-      {/* «О себе» отдельной строкой под метаданными */}
-      <p className="mt-3 max-w-md break-words text-sm leading-relaxed text-gray-400 sm:mt-4">
+      {/* «О себе» отдельной строкой */}
+      <p className="mt-5 max-w-md break-words text-sm leading-relaxed text-gray-400">
         Коротко о себе появится здесь.
       </p>
 
-      {/* Метрики на телефоне: компактная сетка 2×2 с тонкими разделителями */}
-      <div className="mt-5 grid grid-cols-4 divide-x divide-gray-800/70 border border-gray-800/70 sm:hidden">
-        {counters.map((c) => (
-          <div key={c.label} className="flex flex-col items-center gap-0.5 px-1 py-2">
-            <span className="text-sm font-medium text-gray-100">{c.value}</span>
-            <span className="text-[9px] uppercase tracking-wide text-gray-400">{c.label}</span>
-          </div>
-        ))}
-      </div>
+      {/* Две кнопки на всю ширину: редактирование (пока неактивно) и поделиться */}
+      <ProfileActions nickname={user.nickname} />
 
-      {/* Снимки сразу под шапкой, без лишнего зазора и повисшего разделителя */}
-      <section className="mt-8 sm:mt-12">
+      {/* Снимки сразу под шапкой */}
+      <section className="mt-10 sm:mt-12">
         <h2 className="text-[11px] uppercase tracking-[0.3em] text-gray-500">Мои снимки</h2>
 
         {allMyPhotos.length === 0 ? (
@@ -125,7 +95,7 @@ async function ProfileContent() {
 export default function ProfilePage() {
   return (
     <main className="min-h-screen overflow-x-hidden px-4 pb-24 text-gray-200 sm:px-6">
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="mx-auto w-full max-w-4xl">
         <Suspense fallback={null}>
           <ProfileContent />
         </Suspense>
